@@ -1,0 +1,37 @@
+[
+  {
+    "title": "VODKA 0.9.2 XeSS 3x",
+    "pack": "local092",
+    "name": "vodka.exe",
+    "original": "f028862b7749e82f40a4677e841c3be5e8adbc594e20d887c2115ba21b87ce65",
+    "patched": "21b51292683da304d8a65ab75182ed202edf68836768ab591201d5db5ddfed9f"
+  },
+  {
+    "title": "VODKA 0.9.2",
+    "pack": "v092",
+    "name": "vodka.exe",
+    "original": "286fd48de30c2ee1638cfd88cf37002e3e44a0b69317090cfb2f46845283426d",
+    "patched": "8fb42895303a4537bb316e1f98712800bcdc729c565620109dbd77dd20e863d9"
+  },
+  {
+    "title": "VODKA 0.9.1",
+    "pack": "v091",
+    "name": "vodka.exe",
+    "original": "b9df5fb8354f0c940c2549e86c330996f026f0b571927f3e58c8b7a2148aa346",
+    "patched": "59e4fe8e5f463b98f26c83202f0134a518681b1acb5154c93f8112029b44c0ec"
+  },
+  {
+    "title": "LARP More Better 0.8.1 universal",
+    "pack": "lmb081",
+    "name": "larp.exe",
+    "original": "b5c223483973cadf346830588501bda7d236e008aa8fbc70b55db7ea39efda3d",
+    "patched": "62b0ddae3c761aaf9696f5325fe2d76a524c77a89292578df032d007dc15e4b7"
+  },
+  {
+    "title": "LARP More Better 0.8.1 universal",
+    "pack": "lmb081",
+    "name": "larp-znver5.exe",
+    "original": "cde07a26fa27976267251d26699509898adb6dcdcd6ea228aff314637f8909b7",
+    "patched": "62b0ddae3c761aaf9696f5325fe2d76a524c77a89292578df032d007dc15e4b7"
+  }
+]

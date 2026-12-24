@@ -16,7 +16,9 @@ function Receive-Dependency($url,$file){
 function Expand-Dependency($name,$stage){
  $url,$digest,$prefix=$packages[$name]
  $archive=Join-Path $stage "$name.zip"
- Receive-Dependency $url $archive
+ $localZip="$PSScriptRoot\offline\$name.zip"
+ if(Test-Path -LiteralPath $localZip -PathType Leaf){[IO.File]::Copy($localZip,$archive,$false)}
+ else{Receive-Dependency $url $archive}
  if((Get-FileHash -LiteralPath $archive).Hash -ne $digest){throw "$name checksum mismatch. Installation stopped."}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  $zip=[IO.Compression.ZipFile]::OpenRead($archive)

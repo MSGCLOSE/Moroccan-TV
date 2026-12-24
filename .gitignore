@@ -1,4 +1,6 @@
 /build/
+/renderers/*.bin
+/offline/
 /frames.exe
 *.log
 *.pdb

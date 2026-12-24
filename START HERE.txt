@@ -1,0 +1,16 @@
+MOROCCAN TV     /     MSGCLOSE     /     v1.1.0
+
+Close the launcher and game first.
+Drag the port folder or launcher shortcut onto setup.cmd.
+Review the destination and click Yes.
+
+Launch from the new Moroccan TV desktop shortcut. Close any open port launcher first.
+You can also open Play-Moroccan-TV.cmd next to vodka.exe or larp.exe.
+Restore removes the shortcut created by setup if it is unchanged.
+At a playing TV, press F8. Ctrl + F8 returns to the game broadcast.
+
+Check only        Drag the same folder onto check.cmd
+Undo              Close the game and drag that folder onto restore.cmd
+
+Use the port folder, not the base game. Do not move files out of this kit.
+Use the installer ZIP from https://github.com/MSGCLOSE/Moroccan-TV/releases/latest

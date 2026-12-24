@@ -1,6 +1,6 @@
 # Building Moroccan TV
 
-Use Windows x64, .NET Framework 4.8, MSVC 2022 x64 with the Windows SDK and a compatible VISE source checkout. The original SDK headers came from the VISE 0.9.1 source tree. The plugin expects the VISE native tracer API. See [VISE](https://github.com/letilav0/VISE).
+Developer builds write TVRoom.exe and TVRoom.asi to the build folder. The verified installer payload stays unchanged. For installation use setup.cmd. Use Windows x64, .NET Framework 4.8, MSVC 2022 x64 with the Windows SDK and a compatible VISE source checkout. The original SDK headers came from the VISE 0.9.1 source tree. The plugin expects the VISE native tracer API. See [VISE](https://github.com/letilav0/VISE).
 
 From an x64 Native Tools Command Prompt at the project root, run
 
@@ -51,3 +51,7 @@ rustc --edition=2021 --test tests\frames.rs -O -o .\frames.exe
 The smoke suite uses disposable fixtures in the Windows temporary directory. It does not start the game. It checks the two pipe markers, configuration, frame conversion, installation, repeated upgrades, rejection of incompatible runners and rollback. The Rust test checks Y/Cr/Cb, padding, stale frames, wrong dimensions and decoder selection.
 
 Before declaring a new port supported, test a copied save. Start near a playing TV. Check F8, the startup sound, return to Home, the original broadcast, moving out of the room, radio switching, typing focus and game exit. Repeat with the renderer disabled to check normal game playback.
+
+## Renderer packs
+
+The installer ZIP includes the compiled packs. To run setup from a source checkout, copy the matching release's four .bin files into renderers alongside catalog.json. [Renderer sources and instructions](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.1.0/Renderer-source-v1.1.0.zip) are provided separately. Use the matching source folder in that archive for a rebuild. Do not apply the adapter twice.

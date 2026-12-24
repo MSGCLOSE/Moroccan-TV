@@ -15,7 +15,7 @@ static float distance(Vec3 a,Vec3 b){return std::hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 static bool down(int k){return (GetAsyncKeyState(k)&0x8000)!=0;}
 #include <vise/native_tracer.hpp>
 static vise_native_tracer_api_v1 a{};
-struct Slot{bool tv=false,muted=false;float volume=1.0f;vise::NativeHandle entity{};};
+struct Slot{bool tv=false,muted=false;float volume=1.0f;vise::NativeHandle entity{};DWORD lastMute=0;};
 static Slot slots[64]{};
 static vise::NativeHandle target{};
 template<class Lookup>
@@ -40,7 +40,7 @@ static int findScreen(Vec3 p,Vec3& result){
   xyz=*point;return true;
  });
 }
-static void watchTV(bool live){
+static void watchTV(bool live,const Vec3* preset=nullptr){
  static DWORD began=0,last=0;static bool done=false;static uint64_t seen=0;
  DWORD n=GetTickCount();
  if(done||n-last<35)return; last=n;
@@ -58,21 +58,50 @@ static void watchTV(bool live){
 
 
  static vise_native_trace_event_v1 events[128];auto count=a.snapshot_recent(a.ctx,events,128);
+ std::sort(events,events+count,[](const auto& x,const auto& y){return x.seq<y.seq;});
  for(unsigned i=0;i<count;i++){
   auto&e=events[i];if(e.seq<=seen)continue;seen=e.seq;
+  if(e.source==VISE_NATIVE_TRACE_VISE_MOD)continue;
   auto id=uint32_t(e.hash==0x41A3B779106F0024ULL?e.result:e.args[0]);if(id>=64)continue;
   auto& z=slots[id];
   if(e.hash==0x1F33DC2C833FD48BULL||e.hash==0x41A3B779106F0024ULL)z=Slot{};
-  else if(e.hash==0xF8D32A3691B174F6ULL&&e.arg_count>=4&&uint32_t(e.args[3])==0xc1400000u&&e.args[2]){if(!z.tv){InterlockedIncrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<BYTE*>(out)+64));}z.tv=true;z.entity={e.args[1],e.args[2]};}
+  else if(e.hash==0xF8D32A3691B174F6ULL&&e.arg_count>=4&&e.args[2]){
+   vise::NativeHandle attached{e.args[1],e.args[2]};
+   if(!(z.entity==attached)){z.tv=false;z.lastMute=0;}
+   z.entity=attached;
+   if(!z.tv&&uint32_t(e.args[3])==0xc1400000u){
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<BYTE*>(out)+64));z.tv=true;
+   }
+  }
   else if(e.hash==0x1EB7555E83290BD6ULL&&e.arg_count>=2){
    float v;memcpy(&v,&e.args[1],4);
    if(v>=0&&v<=1){z.volume=v;z.muted=false;}
   }
  }
  vise::game::NativeInvoker inv(host);
+ static DWORD checked=0;static vise::NativeHandle selected{};
+ if(!live||!preset||target.valid()){checked=0;selected={};}
+ else if(!checked||n-checked>=200){
+  bool first=!checked;checked=n;int match=-1,unique=-1;float best=1.6f;
+  for(int j=0;j<64;j++){
+   auto& item=slots[j];if(!item.entity.valid())continue;
+   if(item.tv){if(unique==-1)unique=j;else if(unique>=0&&!(slots[unique].entity==item.entity))unique=-2;}
+   if(!inv.call<bool>(vise::natives::ENTITY::DOES_ENTITY_EXIST,item.entity))continue;
+   auto pos=inv.try_call<Vec3>(vise::natives::ENTITY::GET_ENTITY_COORDS,item.entity,true);
+   if(pos){float d=distance(*pos,*preset);if(d<best){match=j;best=d;}}
+  }
+  if(match<0&&unique>=0)match=unique;
+  auto next=match>=0?slots[match].entity:vise::NativeHandle{};
+  if(first||!(selected==next)){char line[96];sprintf_s(line,"TVAudio screen group via movie %d",match);logline(line);}
+  selected=next;
+ }
+ const auto screen=target.valid()?target:selected;
  for(int id=0;id<64;id++){
-  auto&z=slots[id];const bool mute=live&&(!target.valid()||z.entity==target);if(!z.tv||z.volume<=0||z.muted==mute)continue;
+  auto&z=slots[id];const bool mute=live&&screen.valid()&&z.entity==screen;
+  if(z.volume<=0||(!mute&&!z.muted)||(mute&&z.muted&&n-z.lastMute<150))continue;
   if(inv.invoke_void(0x1EB7555E83290BD6ULL,id,mute?0.f:z.volume)){
+   z.lastMute=n;
+   if(z.muted==mute)continue;
    z.muted=mute;char msg[96];sprintf_s(msg,"TVAudio %s TV movie %d",mute?"muted":"restored",id);logline(msg);
   }
  }
@@ -139,7 +168,8 @@ static void VISE_CALL tick(void*,double){
   logline("Smart TV F8 Home");request=false;
  }
  if(request&&!player){toggle=true;request=false;logline("Smart TV F8 start");}
- watchTV(enabled&&(hotelMode||target.valid())&&out->active&&out->range<=12&&!out->away&&!toggle);
+ const bool presetRoom=hotelMode||(!custom&&distance(center,home)<.1f);
+ watchTV(enabled&&(presetRoom||target.valid())&&out->active&&out->range<=12&&!out->away&&!toggle,presetRoom?&center:nullptr);
  if(enabled&&toggle){manualOff=true;automatic=false;enabled=false;out->active=0;logline("TVRoom off");return;}
   if(toggle||mark){manualOff=true;automatic=false;stable=0;}
  const DWORD clock=GetTickCount();

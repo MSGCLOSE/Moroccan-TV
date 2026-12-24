@@ -1,7 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1" -Mode check %*
+if not "%~2"=="" goto args
+if defined MOROCCAN_TV_TEST goto args
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1" -Mode check -Wizard %*
 set "result=%errorlevel%"
-if "%~1"=="" pause
+if not defined MOROCCAN_TV_TEST pause
 exit /b %result%
+:args
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1" -Mode check %*
+exit /b %errorlevel%

@@ -1,5 +1,18 @@
 # Release notes
 
+## v1.1.0
+
+**Windows x64 · Offline story mode · MSGCLOSE**
+
+Download **Moroccan-TV-v1.1.0.zip**, extract it, close the game and launcher, then drag the port folder or launcher shortcut onto **setup.cmd**. Review the changes before accepting. Launch from the new desktop shortcut and press **F8** near a playing TV. **Ctrl + F8** restores the game broadcast.
+
+- Matches specific VODKA 0.9.1, 0.9.2, XeSS 3× and LARP More Better 0.8.1 executables by SHA-256. These optional renderer builds are unofficial. Unknown unmodified runners are left alone.
+- Handles TV audio changes when the game rotates ad feeds. Includes artwork for 11 radio stations.
+- Run **check.cmd** for a read-only check or **restore.cmd** to undo an installation. Keep the backup folder.
+- VISE and FFmpeg are available as separate setup downloads. Internet access is required for missing dependencies and live services. No game files, saves or account data are included.
+
+Use the installer ZIP for setup. Renderer-source-v1.1.0.zip contains the corresponding renderer sources for developers. See the [installation guide](https://github.com/MSGCLOSE/Moroccan-TV#install) for limitations.
+
 ## v1.0.0
 
 **Windows x64 · Offline story mode · Created by MSGCLOSE**

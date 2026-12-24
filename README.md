@@ -4,19 +4,15 @@
 
 **A smart TV for GTA VI story mode, created by MSGCLOSE**
 
-**[Download the Windows release](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0/Moroccan-TV-v1.0.0.zip)** · [Install](#install) · [Compatibility](#compatibility) · [Edit channels](#make-your-own-lineup) · [Remote](#remote) · [Build from source](BUILD.md)
+**Release · Windows x64 · Offline story 1.0.2.1 · 1.1.0**
 
-<img src="docs/Home.png" width="960" alt="Moroccan TV home screen with animated Moroccan zellige motifs and six apps">
+[**Download v1.1.0**](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.1.0/Moroccan-TV-v1.1.0.zip) · [Setup](#install) · [Controls](#remote) · [Undo](#undo-the-installation)
+
+<img src="docs/Home.png" width="960" alt="Moroccan TV home screen">
 
 </div>
 
-Watch live TV, listen to Moroccan radio or open YouTube, Twitch, Kick and Discord on a working in-game television. The picture sits on the TV itself, and the volume fades as you leave the room.
-
-**Windows x64 · v1.0.0 · Offline story mode**
-The default lineup includes 25 TV channels and 11 radio stations. Change either list in Notepad.
-
-> [!IMPORTANT]
-> **Start here** · Run **check.cmd** to check your game without installing anything. **setup.cmd** can install missing dependencies with your permission. Your runner still needs the Moroccan TV bridge. Stock builds without it need a [source patch and rebuild](BUILD.md#adding-support-to-a-port).
+Watch live TV, listen to Moroccan radio or open YouTube, Twitch, Kick and Discord on a working in-game television. Edit the channel and station lists in Notepad.
 
 ## Preview
 
@@ -27,40 +23,34 @@ The default lineup includes 25 TV channels and 11 radio stations. Change either 
 
 These previews come from the player interface. The sample radio logo illustrates [optional station artwork](#make-your-own-lineup). Press **Ctrl + F8** to return to the game broadcast.
 
-## Compatibility
-
-You need a compatible **TV-enabled game renderer**, [VISE](https://github.com/letilav0/VISE/releases) with the native tracer available, and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The development setup uses VISE 0.9.8 and story build 1.0.2.1. Use offline story mode. No game or saves are distributed. Setup can fetch the VISE runtime separately.
-
-| Environment | What was checked |
-| --- | --- |
-| Custom VODKA 0.9.2 with TVMarocHD | HD renderer detection, install and local catalog checks. The output surface is 1920 × 1080. |
-| Custom VODKA 0.9.1 with TVMarocRC4 | Legacy detection, install, conversion to 640 × 360 and catalog checks. Requires the renderer log. |
-| LARP, LARP More Better and related forks | Source adapter available for matching Rust code. In-game compatibility unconfirmed. |
-| Unmodified runner without a Moroccan TV pipe | Setup stops before copying files. A compatible build is required. |
-
-A version number alone does not establish compatibility. A successful check finds the pipe marker, VISE core file and WebView2 runtime. It cannot verify that the renderer is active or that a particular TV is supported.
-
 ## Install
 
-1. Close the game and TV player. Extract the **Windows release ZIP** into its own folder. Keep it for recovery.
-2. Double-click **setup.cmd**. Confirm the detected runner or pick **vodka.exe** or **larp.exe** beside **vise_core.dll**. Setup checks the HD or legacy bridge, VISE file, WebView2 runtime and package checksums. Use **check.cmd** for a dry run.
-3. **Missing dependencies?** Accept the prompts below for any you need. On a clean install, confirm you use offline story build **1.0.2.1** before accepting VISE.
-4. **How do you normally start the game?** If you use a trusted .bat or .cmd file beside the runner or one folder above, select it in the next dialog. If you normally open the executable directly, click **Cancel** in the launcher dialog to use it directly.
-5. **Want radio?** Setup reuses a local TV or car radio decoder. Accept the FFmpeg download or choose No to select a trusted standalone [ffmpeg.exe](https://ffmpeg.org/download.html) to copy it, or click **Cancel** to skip radio.
-6. Open **Play-Moroccan-TV.cmd** beside the game executable. It enables the bridge and calls your chosen launcher without editing it. If you normally supply extra arguments, pass them to this file. Turn on a TV, wait for a game program and press **F8**. Press **Ctrl + F8** to return to game TV.
+**[Download Moroccan TV v1.1.0 for Windows x64](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.1.0/Moroccan-TV-v1.1.0.zip)** · [Release notes and checksums](https://github.com/MSGCLOSE/Moroccan-TV/releases/latest)
 
-**If setup stops** · See [Compatibility](#compatibility) for missing prerequisites. Setup cannot patch a stock executable, resolve conflicting loaders or infer custom shortcut arguments. Launchers that manage TV plugins themselves need [staged setup](#launcher-setup).
+Extract the whole installer ZIP first. GitHub’s automatic source archives omit the compiled renderer packs. These are unofficial community builds. Back up your progress before changing a runner.
 
-### What setup downloads
+1. Close the game, TV player and port launcher.
+2. Drag your port folder, **vodka.exe**, **larp.exe** or standard launcher shortcut onto **setup.cmd**. Alternatively, double-click setup and select the runner. The base game executable does not contain the renderer.
+3. Read the summary and choose **Yes**. Setup backs up files it changes and offers the matched renderer, VISE 0.9.8, WebView2 and FFmpeg as needed. Only install trusted software. Setup downloads missing dependencies when approved. Internet access is required for downloads and streaming.
+4. Use the **Moroccan TV desktop shortcut** that setup creates, or open **Play-Moroccan-TV.cmd** next to your runner. For LARP More Better look in **bin**. Close other launcher instances first. Turn on a TV in story mode, wait for the original programme and press **F8**. Ctrl + F8 returns to the original broadcast.
 
-| Component | Setup behavior |
+Drag the same folder onto **check.cmd** for a read-only check. It reports which packages are missing and whether setup can add the renderer. Check does not install anything.
+
+## Compatibility
+
+| Windows runner | Setup action |
 | --- | --- |
-| Renderer | Detects TVMarocHD or TVMarocRC4 and configures the matching output and launcher. Missing bridge stops setup before any downloads. |
-| [VISE 0.9.8](https://github.com/letilav0/VISE/releases/tag/v0.9.8) | Optional download for a clean compatible 1.0.2.1 installation. Installs the core, xinput1_4.dll, vise.ini and two profiles. No trainer or extra plugins. Existing VISE is left alone. Check other installed plugins before enabling a loader. |
-| [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/) | If missing, setup offers to download the Microsoft bootstrapper, check its publisher signature and run it silently. |
-| [FFmpeg 9.1 Essentials](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) | Optional for radio. Copies only ffmpeg.exe from the Windows x64 archive when you accept. |
+| Stock VODKA 0.9.1 or 0.9.2 | Matches the exact executable fingerprint and stages a TV-enabled build of the same version. |
+| MSGCLOSE local VODKA 0.9.2 XeSS 3× | Preserves the separate XeSS build and adds the TV bridge. |
+| LARP More Better 0.8.1 | Select the parent folder. Both recognized CPU variants use the universal x86-64-v3 renderer while installed. Restore returns both originals. |
+| Custom HD and legacy TV-enabled runners | Keeps the existing bridge. Legacy needs the renderer log. |
+| Other builds and forks | Stops before replacing an unknown runner. See BUILD.md for adapting the source. |
 
-Setup verifies the VISE and FFmpeg ZIPs against fixed SHA-256 values before extracting files. If a download fails, retry or supply dependencies manually. The noninteractive setup.cmd path accepts -InstallVISE, -InstallWebView2 and -InstallFFmpeg after the game executable path to approve each download individually.
+These are installation targets. A file check cannot guarantee playback. Use offline story mode only. No game or saves are included. A launcher update can replace a custom renderer. Never rename a different build to force a match.
+
+### Launcher setup
+
+The generated command sets TV_MAROC_NATIVE=1 and starts the matching launcher when found. For custom batch launchers use setup.cmd "D:\Port\vodka.exe" -Launcher "D:\Port\MyStart.cmd" with the required flags. For a noninteractive install specify -InstallRenderer, -InstallVISE, -InstallWebView2 and -InstallFFmpeg as appropriate. Only use -Staged for a launcher that already stages TVSound.asi. Pass -Staged on restore as well.
 
 ### Undo the installation
 
@@ -74,7 +64,7 @@ Edit the files **in the installed TV-Maroc folder** using Notepad. Save them as 
 | --- | --- |
 | Channels.txt | One TV feed per line. Direct HLS playlists, MP4 and WebM are supported. Existing SNRT event links are also recognized. |
 | Radio.txt | One HTTPS radio feed per line. Use direct audio or HLS links. |
-| StationArt | Create this folder and add optional PNGs named after the station, for example `Hit Radio.png`. Missing art shows the station number. |
+| StationArt | The kit includes 11 station icons. Add optional PNGs named after the station, for example `Hit Radio.png`. Missing art shows the station number. |
 | StartupVolume.txt | Number from 0 to 100. Default 35. Set 0 to mute the 2.4-second startup jingle. The saved TV volume also caps it. |
 
 Example entries below use placeholder domains. Replace them with streams you are permitted to use.
@@ -106,7 +96,7 @@ The initial catalog has 25 TV entries and 11 radio entries. Availability changes
 
 Turn Num Lock on. See [full controls](CONTROLS.txt). The chime plays once when the TV player opens. Returning to Home within the same session stays quiet.
 
-## Launcher setup
+## Custom launchers
 
 The game process needs `TV_MAROC_NATIVE=1`. Keep the existing working directory, game path, save path and launch arguments. Set this variable **before** starting the game. Legacy users must also send the runner's standard error to the file named by `MOROCCAN_TV_LOG`. Use one log per running game.
 

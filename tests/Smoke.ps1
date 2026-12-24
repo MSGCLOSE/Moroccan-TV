@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
+$env:MOROCCAN_TV_TEST='1'
 $dir=Join-Path ([IO.Path]::GetTempPath()) ("Moroccan TV checks "+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir|Out-Null
 Write-Host "Fixtures: $dir"
@@ -61,6 +62,7 @@ try{
 }catch{if($_.Exception.Message -notlike 'Loader conflict at*'){throw}}
 if((Get-Content "$clean\xinput1_4.dll") -ne 'other loader' -or (Test-Path "$clean\TV-Maroc")){throw 'Loader overwritten'}
 . "$repo\Dependencies.ps1"
+$packages['VISE'][1]='wrong'
 function Receive-Dependency($url,$file){[IO.File]::WriteAllText($file,'bad package')}
 try{Expand-Dependency VISE $clean;throw 'Invalid download allowed'}catch{if($_.Exception.Message -notlike '*checksum mismatch*'){throw}}
 Write-Host 'PASS: both formats, custom lists, invalid URLs, preserved edits, unsupported port, fresh install, launcher, decoder, rollback, loader conflict and bad package.'
