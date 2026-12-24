@@ -4,7 +4,7 @@
 
 **A smart TV for GTA VI story mode, created by MSGCLOSE**
 
-**[Download the Windows beta](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0-beta.2/Moroccan-TV-v1.0.0-beta.2.zip)** · [Install](#install) · [Compatibility](#compatibility) · [Edit channels](#make-your-own-lineup) · [Remote](#remote) · [Build from source](BUILD.md)
+**[Download the Windows release](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0/Moroccan-TV-v1.0.0.zip)** · [Install](#install) · [Compatibility](#compatibility) · [Edit channels](#make-your-own-lineup) · [Remote](#remote) · [Build from source](BUILD.md)
 
 <img src="docs/Home.png" width="960" alt="Moroccan TV home screen with animated Moroccan zellige motifs and six apps">
 
@@ -12,11 +12,11 @@
 
 Watch live TV, listen to Moroccan radio or open YouTube, Twitch, Kick and Discord on a working in-game television. The picture sits on the TV itself, and the volume fades as you leave the room.
 
-**Windows x64 · v1.0.0-beta.2 · Offline story mode**
+**Windows x64 · v1.0.0 · Offline story mode**
 The default lineup includes 25 TV channels and 11 radio stations. Change either list in Notepad.
 
 > [!IMPORTANT]
-> **Can I just run setup.cmd?** Yes, if your game already has the Moroccan TV renderer, VISE and WebView2. Setup checks these before copying files. A stock VODKA or LARP build without the bridge needs a [source patch and rebuild](BUILD.md#adding-support-to-a-port) first. Installing VISE alone cannot add the picture.
+> **Start here** · Run **check.cmd** to check your game without installing anything. **setup.cmd** can install missing dependencies with your permission. Your runner still needs the Moroccan TV bridge. Stock builds without it need a [source patch and rebuild](BUILD.md#adding-support-to-a-port).
 
 ## Preview
 
@@ -29,7 +29,7 @@ These previews come from the player interface. The sample radio logo illustrates
 
 ## Compatibility
 
-You need a compatible **TV-enabled game renderer**, [VISE](https://github.com/letilav0/VISE/releases) with the native tracer available, and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The development setup uses VISE 0.9.8 and story build 1.0.2.1. Use offline story mode. No game, launcher, save files or VISE loader are included.
+You need a compatible **TV-enabled game renderer**, [VISE](https://github.com/letilav0/VISE/releases) with the native tracer available, and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The development setup uses VISE 0.9.8 and story build 1.0.2.1. Use offline story mode. No game or saves are distributed. Setup can fetch the VISE runtime separately.
 
 | Environment | What was checked |
 | --- | --- |
@@ -38,21 +38,33 @@ You need a compatible **TV-enabled game renderer**, [VISE](https://github.com/le
 | LARP, LARP More Better and related forks | Source adapter available for matching Rust code. In-game compatibility unconfirmed. |
 | Unmodified runner without a Moroccan TV pipe | Setup stops before copying files. A compatible build is required. |
 
-A version number alone does not establish compatibility. A successful check finds the pipe marker and VISE file. It cannot verify that the renderer is active or that a particular TV is supported.
+A version number alone does not establish compatibility. A successful check finds the pipe marker, VISE core file and WebView2 runtime. It cannot verify that the renderer is active or that a particular TV is supported.
 
 ## Install
 
-1. Close the game and TV player. Extract the **Windows beta ZIP** into its own folder. Keep it for recovery.
+1. Close the game and TV player. Extract the **Windows release ZIP** into its own folder. Keep it for recovery.
 2. Double-click **setup.cmd**. Confirm the detected runner or pick **vodka.exe** or **larp.exe** beside **vise_core.dll**. Setup checks the HD or legacy bridge, VISE file, WebView2 runtime and package checksums. Use **check.cmd** for a dry run.
-3. **How do you normally start the game?** If you use a trusted .bat or .cmd file beside the runner or one folder above, select it in the next dialog. If you normally open the executable directly, click **Cancel** in the launcher dialog to use it directly.
-4. **Want radio?** Setup reuses a local TV or car radio decoder. If asked, select a trusted standalone [ffmpeg.exe](https://ffmpeg.org/download.html) to copy it, or click **Cancel** to skip radio. Setup downloads nothing and leaves system settings alone.
-5. Open **Play-Moroccan-TV.cmd** beside the game executable. It enables the bridge and calls your chosen launcher without editing it. If you normally supply extra arguments, pass them to this file. Turn on a TV, wait for a game program and press **F8**. Press **Ctrl + F8** to return to game TV.
+3. **Missing dependencies?** Accept the prompts below for any you need. On a clean install, confirm you use offline story build **1.0.2.1** before accepting VISE.
+4. **How do you normally start the game?** If you use a trusted .bat or .cmd file beside the runner or one folder above, select it in the next dialog. If you normally open the executable directly, click **Cancel** in the launcher dialog to use it directly.
+5. **Want radio?** Setup reuses a local TV or car radio decoder. Accept the FFmpeg download or choose No to select a trusted standalone [ffmpeg.exe](https://ffmpeg.org/download.html) to copy it, or click **Cancel** to skip radio.
+6. Open **Play-Moroccan-TV.cmd** beside the game executable. It enables the bridge and calls your chosen launcher without editing it. If you normally supply extra arguments, pass them to this file. Turn on a TV, wait for a game program and press **F8**. Press **Ctrl + F8** to return to game TV.
 
-**If setup stops** · See [Compatibility](#compatibility) for missing prerequisites. Setup cannot install VISE or WebView2, patch a stock executable or infer custom shortcut arguments. Launchers that manage TV plugins themselves need [staged setup](#launcher-setup).
+**If setup stops** · See [Compatibility](#compatibility) for missing prerequisites. Setup cannot patch a stock executable, resolve conflicting loaders or infer custom shortcut arguments. Launchers that manage TV plugins themselves need [staged setup](#launcher-setup).
+
+### What setup downloads
+
+| Component | Setup behavior |
+| --- | --- |
+| Renderer | Detects TVMarocHD or TVMarocRC4 and configures the matching output and launcher. Missing bridge stops setup before any downloads. |
+| [VISE 0.9.8](https://github.com/letilav0/VISE/releases/tag/v0.9.8) | Optional download for a clean compatible 1.0.2.1 installation. Installs the core, xinput1_4.dll, vise.ini and two profiles. No trainer or extra plugins. Existing VISE is left alone. Check other installed plugins before enabling a loader. |
+| [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/) | If missing, setup offers to download the Microsoft bootstrapper, check its publisher signature and run it silently. |
+| [FFmpeg 9.1 Essentials](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) | Optional for radio. Copies only ffmpeg.exe from the Windows x64 archive when you accept. |
+
+Setup verifies the VISE and FFmpeg ZIPs against fixed SHA-256 values before extracting files. If a download fails, retry or supply dependencies manually. The noninteractive setup.cmd path accepts -InstallVISE, -InstallWebView2 and -InstallFFmpeg after the game executable path to approve each download individually.
 
 ### Undo the installation
 
-Close the game and player. Run **restore.cmd** from the same extracted package and choose the same game executable. Each run undoes one installation. It restores previous files and removes files added by setup, including the generated launcher and any decoder copied by setup. Backups and replaced files stay in **MoroccanTV-backups**. Your saves, browser profile, logs and runtime preferences stay on disk. Use your original launcher again.
+Close the game and player. Run **restore.cmd** from the same extracted package and choose the same game executable. Each run undoes one installation. It restores previous files and removes files added by setup, including the generated launcher and any decoder copied by setup. Backups and replaced files stay in **MoroccanTV-backups**. Your saves, browser profile, logs and runtime preferences stay on disk. Use your original launcher again. Setup-installed VISE files are removed on rollback. If the core, loader or profiles changed later, restore stops to protect them. Microsoft WebView2 is a shared runtime and remains installed.
 
 ## Make your own lineup
 

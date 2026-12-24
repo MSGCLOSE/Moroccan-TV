@@ -3,9 +3,13 @@ param(
  [Parameter(Position=0)][string]$Game,
  [switch]$Staged,
  [string]$Launcher,
- [string]$FFmpeg
+ [string]$FFmpeg,
+ [switch]$InstallVISE,
+ [switch]$InstallFFmpeg,
+ [switch]$InstallWebView2
 )
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot\Dependencies.ps1"
 $interactive=!$Game
 if($interactive){
  Add-Type -AssemblyName System.Windows.Forms
@@ -57,6 +61,11 @@ function Restore-Files($dir){
   if($rel -notin $targets){throw "Unexpected file in backup: $rel"}
   Assert-LocalFile $rel
   Assert-LocalFile ($dir.Substring($root.Length+1)+'\old\'+$rel)
+  Assert-LocalFile ($dir.Substring($root.Length+1)+'\replaced\'+$rel)
+  if($rel -in $viseFiles -and (Test-Path -LiteralPath "$root\$rel") -and $rel -ne 'vise.ini'){
+   $expected=Get-Content -LiteralPath "$dir\vise-hashes.json" -Raw|ConvertFrom-Json
+   if((Get-FileHash -LiteralPath "$root\$rel").Hash -ne $expected.$rel){throw "VISE changed after setup ($rel). Preserve the newer installation before restoring."}
+  }
   if(Test-Path -LiteralPath "$root\$rel" -PathType Leaf){Put-File "$root\$rel" "$dir\replaced\$rel"}
  }
  foreach($rel in $list){
@@ -69,6 +78,7 @@ function Restore-Files($dir){
 if($Mode -ne 'check' -and (Get-Process -Name @($exe.BaseName,'TVRoom') -ErrorAction SilentlyContinue)){throw 'Close the game and TV player first.'}
 Assert-LocalFile 'MoroccanTV-backups'
 if($Mode -eq 'restore'){
+ $targets+=$viseFiles
  $targets+='TV-Maroc\ffmpeg.exe'
  $last=Get-ChildItem -LiteralPath $backupRoot -Directory|Where-Object {Test-Path -LiteralPath "$($_.FullName)\files.txt"}|Sort-Object Name -Descending|Select-Object -First 1
  if(!$last){throw 'No pending backup found.'}
@@ -81,25 +91,38 @@ $hd=$bytes.Contains('TVMarocHD-')
 $legacy=$bytes.Contains('TVMarocRC4-')
 $bytes=$null
 if(!$hd -and !$legacy){throw 'No compatible TV renderer found. See README.md and src\renderer before installing. No files changed.'}
-if(!(Test-Path -LiteralPath "$root\vise_core.dll")){throw 'VISE required alongside the game executable. See README.md.'}
+$needsVise=!(Test-Path -LiteralPath "$root\vise_core.dll" -PathType Leaf)
 if(!$Staged -and (Test-Path -LiteralPath "$root\TV-Maroc\TVSound.asi")){throw 'Found a launcher-managed TV plugin. See the staged install instructions to avoid duplicate plugins.'}
 if($Staged -and (Test-Path -LiteralPath "$root\plugins\TVRoom.asi")){throw 'An active TVRoom plugin already exists.'}
-Write-Host "Moroccan TV | $($exe.Name) | HD=$hd Legacy=$legacy | VISE detected"
+Write-Host "Moroccan TV | $($exe.Name) | HD=$hd Legacy=$legacy | VISE present=$(!$needsVise)"
 if(![Environment]::Is64BitProcess){throw 'Use Windows x64 and 64-bit PowerShell.'}
 if($exe.Name -notmatch '^[a-zA-Z0-9_. -]+\.exe$'){throw 'Unsupported runner filename.'}
 foreach($item in Get-Content -LiteralPath "$PSScriptRoot\SHA256SUMS"){
  $hash,$name=$item -split '  ',2
  if((Get-FileHash -LiteralPath "$base\$name").Hash -ne $hash){throw "Damaged file: $name"}
 }
-$oldPath=$env:PATH
+if($needsVise){
+ if($Mode -eq 'check'){throw 'Missing VISE. Setup can offer VISE 0.9.8 for a clean 1.0.2.1 build.'}
+ foreach($rel in ($viseFiles+@('ViceHook.dll','mods\ViceHook.dll','plugins\ViceHook.dll'))){
+  Assert-LocalFile $rel
+  if(Test-Path -LiteralPath "$root\$rel"){throw "Loader conflict at $rel. Install compatible VISE manually. No files replaced."}
+ }
+ if(!$InstallVISE -and !(Confirm-Dependency 'Install the third-party VISE 0.9.8 runtime for story 1.0.2.1? Includes xinput1_4.dll. Use only with a compatible clean offline build. Existing plugins may load on startup.')){throw 'VISE required. Setup cancelled.'}
+}
+$stage=$null
 try{
- $env:PATH="$base\TV-Maroc;$oldPath"
- Add-Type -Path "$base\TV-Maroc\Microsoft.Web.WebView2.Core.dll"
- $runtime=[Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString($null)
- if(!$runtime){throw 'Runtime missing'}
- Write-Host "WebView2 $runtime"
-}catch{throw "WebView2 check failed. Install Microsoft Evergreen Runtime and retry. https://developer.microsoft.com/microsoft-edge/webview2/ $($_.Exception.Message)"}
-finally{$env:PATH=$oldPath}
+if($Mode -eq 'setup'){
+ $stage=Join-Path ([IO.Path]::GetTempPath()) ('MoroccanTV-'+[guid]::NewGuid().ToString('N'))
+ New-Item -ItemType Directory -Path $stage|Out-Null
+}
+try{$runtime=Get-WebRuntime}catch [Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException]{$runtime=$null}
+if(!$runtime){
+ if($Mode -eq 'check' -or (!$InstallWebView2 -and !(Confirm-Dependency 'Install Microsoft WebView2 Evergreen now? This shared runtime stays installed after TV rollback.'))){throw 'WebView2 required. https://developer.microsoft.com/microsoft-edge/webview2/'}
+ Install-WebRuntime $stage
+ $runtime=Get-WebRuntime
+ if(!$runtime){throw 'WebView2 unavailable after installation. Restart Windows and retry.'}
+}
+Write-Host "WebView2 $runtime"
 $hasRadio=(Test-Path -LiteralPath "$root\plugins\gta6-custom-radio\radio-ffmpeg.exe" -PathType Leaf) -or (Test-Path -LiteralPath "$root\TV-Maroc\ffmpeg.exe" -PathType Leaf)
 if($hasRadio){Write-Host 'Radio decoder already present.'}
 else{Write-Host 'Optional radio decoder missing. Setup can copy a trusted standalone ffmpeg.exe.'}
@@ -119,6 +142,10 @@ if($Launcher){
  else{throw 'Choose a launcher beside the runner or one folder above it.'}
 }
 if(!$hasRadio){
+ if(!$FFmpeg -and ($InstallFFmpeg -or (Confirm-Dependency 'Download FFmpeg 9.1 Essentials from GyanD for radio? Choose No to select a local copy or skip radio.'))){
+  Expand-Dependency FFmpeg $stage
+  $FFmpeg=Join-Path $stage 'ffmpeg.exe'
+ }
  if($interactive -and !$FFmpeg){
   $candidate=Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   $picker.Title='Radio only - select a trusted standalone ffmpeg.exe or Cancel to skip radio'
@@ -136,9 +163,21 @@ if(!$hasRadio){
 if(Test-Path -LiteralPath "$root\Moroccan-TV-version.txt"){
  $targets=$targets|Where-Object {$_ -notmatch '(Channels|Radio|StartupVolume)\.txt$' -or !(Test-Path -LiteralPath "$root\$_")}
 }
+if($needsVise){
+ Expand-Dependency VISE $stage
+ $targets+=$viseFiles
+}
 foreach($rel in $targets){Assert-LocalFile $rel}
 $bak=Join-Path $backupRoot (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 New-Item -ItemType Directory -Path $bak|Out-Null
+if($needsVise){
+ $hashes=@{}
+ foreach($rel in $viseFiles){
+  if(Test-Path -LiteralPath "$root\$rel"){throw "VISE file appeared during setup: $rel"}
+  $hashes[$rel]=(Get-FileHash -LiteralPath "$stage\$rel").Hash
+ }
+ $hashes|ConvertTo-Json|Set-Content -LiteralPath "$bak\vise-hashes.json"
+}
 foreach($rel in $targets){
  if(Test-Path -LiteralPath "$root\$rel" -PathType Leaf){Put-File "$root\$rel" "$bak\old\$rel"}
 }
@@ -153,7 +192,7 @@ try{
     elseif(Test-Path -LiteralPath $dst){Remove-Item -LiteralPath $dst}
    }
    'TV-Maroc\Decoder.txt' { [IO.File]::WriteAllText($dst,'0 0 0') }
-   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.0 beta 2') }
+   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.0.0') }
    'TV-Maroc\ffmpeg.exe' { Put-File $decoder.FullName $dst }
    'TV-Maroc\TVSound.asi' { Put-File "$base\plugins\TVRoom.asi" $dst }
    'Play-Moroccan-TV.cmd' {
@@ -164,9 +203,20 @@ try{
     }else{$lines+='"%~dp0'+$exe.Name+'" %* 2>"%MOROCCAN_TV_LOG%"'}
     $lines|Set-Content -LiteralPath $dst -Encoding ASCII
    }
-   default { Put-File "$base\$rel" $dst }
+   default {
+    if($rel -in $viseFiles){Put-File "$stage\$rel" $dst}
+    else{Put-File "$base\$rel" $dst}
+   }
   }
  }
  Write-Host "Installed. Backup: $bak"
  Write-Host "Start with $root\Play-Moroccan-TV.cmd or your existing TV-enabled launcher. Press F8 at a playing TV. Use restore.cmd to undo."
 }catch{Restore-Files $bak;throw}
+}finally{
+ if($stage -and (Test-Path -LiteralPath $stage)){
+  foreach($file in ($viseFiles+@('VISE.zip','FFmpeg.zip','ffmpeg.exe','MicrosoftEdgeWebview2Setup.exe'))){
+   Remove-Item -LiteralPath "$stage\$file" -ErrorAction SilentlyContinue
+  }
+  foreach($d in @("$stage\profiles",$stage)){try{[IO.Directory]::Delete($d,$false)}catch{Write-Verbose "Retained $d"}}
+ }
+}

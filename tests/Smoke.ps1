@@ -51,4 +51,16 @@ if($LASTEXITCODE -or !(Test-Path "$folder\TV-Maroc\ffmpeg.exe")){throw 'Fresh in
 if((Get-Content "$dir\test.txt") -ne '1-sample' -or !(Select-String -Path "$folder\logs\moroccan-tv.err" -Pattern 'log')){throw 'Launch failed'}
 & "$repo\restore.cmd" $exe
 if($LASTEXITCODE -or (Test-Path "$folder\TV-Maroc\ffmpeg.exe") -or (Test-Path "$folder\Play-Moroccan-TV.cmd") -or (Get-FileHash -LiteralPath $launcher).Hash -ne $before){throw 'Fresh rollback failed'}
-Write-Host 'PASS: both formats, custom lists, invalid URLs, preserved edits, unsupported port, fresh install, launcher, decoder and rollback.'
+$clean=Join-Path $dir 'Loader conflict'
+New-Item -ItemType Directory -Path $clean|Out-Null
+[IO.File]::WriteAllText("$clean\test.exe",'TVMarocHD-')
+[IO.File]::WriteAllText("$clean\xinput1_4.dll",'other loader')
+try{
+ & "$repo\Install.ps1" -Game "$clean\test.exe" -InstallVISE
+ throw 'Loader conflict missed'
+}catch{if($_.Exception.Message -notlike 'Loader conflict at*'){throw}}
+if((Get-Content "$clean\xinput1_4.dll") -ne 'other loader' -or (Test-Path "$clean\TV-Maroc")){throw 'Loader overwritten'}
+. "$repo\Dependencies.ps1"
+function Receive-Dependency($url,$file){[IO.File]::WriteAllText($file,'bad package')}
+try{Expand-Dependency VISE $clean;throw 'Invalid download allowed'}catch{if($_.Exception.Message -notlike '*checksum mismatch*'){throw}}
+Write-Host 'PASS: both formats, custom lists, invalid URLs, preserved edits, unsupported port, fresh install, launcher, decoder, rollback, loader conflict and bad package.'

@@ -1,5 +1,18 @@
 # Release notes
 
+## v1.0.0
+
+**Windows x64 · Offline story mode · Created by MSGCLOSE**
+
+[Install and undo](https://github.com/MSGCLOSE/Moroccan-TV#install) | [Compatibility](https://github.com/MSGCLOSE/Moroccan-TV#compatibility) | [Controls](https://github.com/MSGCLOSE/Moroccan-TV#remote)
+
+Download Moroccan-TV-v1.0.0.zip below, extract it and run **setup.cmd** with the game closed. Select your story runner. Open **Play-Moroccan-TV.cmd** and press **F8** at a playing TV. Run **restore.cmd** to undo the game-folder installation.
+
+- Requires a Moroccan TV-enabled HD or legacy renderer. Stock executables without the bridge need a source rebuild.
+- Guided setup offers VISE 0.9.8 for clean 1.0.2.1 installs, Microsoft WebView2 if missing and FFmpeg 9.1 for radio. Shared WebView2 stays installed after rollback.
+- Includes 25 editable TV entries and 11 radio stations. Feed availability varies. Player and plugin binaries are unsigned.
+- Tested in isolated Windows folders with both renderer markers, real VISE and FFmpeg downloads, launcher forwarding, rollback and conflict checks. WebView2 was already present. First-time runtime installation and live gameplay on other ports remain unverified.
+
 ## v1.0.0-beta.2
 
 - Run setup.cmd for guided installation on compatible Windows x64 story builds. It detects nearby runners, checks the TV bridge, VISE file and WebView2, and selects HD or legacy mode.
