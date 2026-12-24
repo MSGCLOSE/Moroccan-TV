@@ -1,16 +1,29 @@
 param(
  [ValidateSet('setup','restore','check')][string]$Mode='setup',
  [Parameter(Position=0)][string]$Game,
- [switch]$Staged
+ [switch]$Staged,
+ [string]$Launcher,
+ [string]$FFmpeg
 )
 $ErrorActionPreference='Stop'
-if(!$Game){
+$interactive=!$Game
+if($interactive){
  Add-Type -AssemblyName System.Windows.Forms
+ $near=@(foreach($dir in @($PSScriptRoot,(Split-Path $PSScriptRoot -Parent))){
+  foreach($sub in 'vodka.exe','larp.exe','bin\vodka.exe','bin\larp.exe'){
+   $candidate=Join-Path $dir $sub
+   if(Test-Path -LiteralPath $candidate -PathType Leaf){$candidate}
+  }
+ })
  $picker=New-Object Windows.Forms.OpenFileDialog
  $picker.Title='Select your story runner (vodka.exe, larp.exe or compatible fork)'
  $picker.Filter='Game runner (*.exe)|*.exe'
- if($picker.ShowDialog() -ne 'OK'){return}
- $Game=$picker.FileName
+ if($near.Count -eq 1 -and [Windows.Forms.MessageBox]::Show("Use this runner for $Mode at $($near[0])?",'Moroccan TV','YesNo') -eq 'Yes'){
+  $Game=$near[0]
+ }else{
+  if($picker.ShowDialog() -ne 'OK'){return}
+  $Game=$picker.FileName
+ }
 }
 $exe=Get-Item -LiteralPath $Game
 if($exe.Extension -ne '.exe'){throw 'Select the actual .exe file beside your VISE install.'}
@@ -56,6 +69,7 @@ function Restore-Files($dir){
 if($Mode -ne 'check' -and (Get-Process -Name @($exe.BaseName,'TVRoom') -ErrorAction SilentlyContinue)){throw 'Close the game and TV player first.'}
 Assert-LocalFile 'MoroccanTV-backups'
 if($Mode -eq 'restore'){
+ $targets+='TV-Maroc\ffmpeg.exe'
  $last=Get-ChildItem -LiteralPath $backupRoot -Directory|Where-Object {Test-Path -LiteralPath "$($_.FullName)\files.txt"}|Sort-Object Name -Descending|Select-Object -First 1
  if(!$last){throw 'No pending backup found.'}
  Restore-Files $last.FullName
@@ -71,13 +85,53 @@ if(!(Test-Path -LiteralPath "$root\vise_core.dll")){throw 'VISE required alongsi
 if(!$Staged -and (Test-Path -LiteralPath "$root\TV-Maroc\TVSound.asi")){throw 'Found a launcher-managed TV plugin. See the staged install instructions to avoid duplicate plugins.'}
 if($Staged -and (Test-Path -LiteralPath "$root\plugins\TVRoom.asi")){throw 'An active TVRoom plugin already exists.'}
 Write-Host "Moroccan TV | $($exe.Name) | HD=$hd Legacy=$legacy | VISE detected"
-if(!(Test-Path -LiteralPath "$root\plugins\gta6-custom-radio\radio-ffmpeg.exe") -and !(Test-Path -LiteralPath "$root\TV-Maroc\ffmpeg.exe")){
- Write-Warning 'Radio needs a trusted FFmpeg build at TV-Maroc\ffmpeg.exe. TV and apps can be used without it.'
-}
-if($Mode -eq 'check'){return}
+if(![Environment]::Is64BitProcess){throw 'Use Windows x64 and 64-bit PowerShell.'}
+if($exe.Name -notmatch '^[a-zA-Z0-9_. -]+\.exe$'){throw 'Unsupported runner filename.'}
 foreach($item in Get-Content -LiteralPath "$PSScriptRoot\SHA256SUMS"){
  $hash,$name=$item -split '  ',2
  if((Get-FileHash -LiteralPath "$base\$name").Hash -ne $hash){throw "Damaged file: $name"}
+}
+$oldPath=$env:PATH
+try{
+ $env:PATH="$base\TV-Maroc;$oldPath"
+ Add-Type -Path "$base\TV-Maroc\Microsoft.Web.WebView2.Core.dll"
+ $runtime=[Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString($null)
+ if(!$runtime){throw 'Runtime missing'}
+ Write-Host "WebView2 $runtime"
+}catch{throw "WebView2 check failed. Install Microsoft Evergreen Runtime and retry. https://developer.microsoft.com/microsoft-edge/webview2/ $($_.Exception.Message)"}
+finally{$env:PATH=$oldPath}
+$hasRadio=(Test-Path -LiteralPath "$root\plugins\gta6-custom-radio\radio-ffmpeg.exe" -PathType Leaf) -or (Test-Path -LiteralPath "$root\TV-Maroc\ffmpeg.exe" -PathType Leaf)
+if($hasRadio){Write-Host 'Radio decoder already present.'}
+else{Write-Host 'Optional radio decoder missing. Setup can copy a trusted standalone ffmpeg.exe.'}
+if($Mode -eq 'check'){return}
+if($interactive -and !$Staged -and !$Launcher){
+ $picker.Title='Choose your usual trusted game launcher or Cancel for direct EXE launch'
+ $picker.Filter='Game launcher (*.cmd, *.bat)|*.cmd;*.bat'
+ $picker.FileName=''
+ $picker.InitialDirectory=$root
+ if($picker.ShowDialog() -eq 'OK'){$Launcher=$picker.FileName}
+}
+if($Launcher){
+ $batch=Get-Item -LiteralPath $Launcher
+ if($batch.Name -notmatch '^[a-zA-Z0-9_(). -]+\.(cmd|bat)$' -or $batch.Name -in 'Play-Moroccan-TV.cmd','setup.cmd','check.cmd','restore.cmd'){throw 'Choose the original launcher with a simple filename.'}
+ if($batch.DirectoryName -eq $root){$prefix=''}
+ elseif($batch.DirectoryName -eq (Split-Path $root -Parent)){$prefix='..\'}
+ else{throw 'Choose a launcher beside the runner or one folder above it.'}
+}
+if(!$hasRadio){
+ if($interactive -and !$FFmpeg){
+  $candidate=Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  $picker.Title='Radio only - select a trusted standalone ffmpeg.exe or Cancel to skip radio'
+  $picker.Filter='FFmpeg|ffmpeg.exe'
+  $picker.FileName='ffmpeg.exe'
+  if($candidate){$picker.InitialDirectory=Split-Path $candidate.Source}
+  if($picker.ShowDialog() -eq 'OK'){$FFmpeg=$picker.FileName}
+ }
+ if($FFmpeg){
+  $decoder=Get-Item -LiteralPath $FFmpeg
+  if($decoder.PSIsContainer -or $decoder.Name -ne 'ffmpeg.exe'){throw 'Select ffmpeg.exe.'}
+  $targets+='TV-Maroc\ffmpeg.exe'
+ }else{Write-Warning 'Radio unavailable until you supply ffmpeg.exe.'}
 }
 if(Test-Path -LiteralPath "$root\Moroccan-TV-version.txt"){
  $targets=$targets|Where-Object {$_ -notmatch '(Channels|Radio|StartupVolume)\.txt$' -or !(Test-Path -LiteralPath "$root\$_")}
@@ -90,6 +144,7 @@ foreach($rel in $targets){
 }
 $targets|Set-Content -LiteralPath "$bak\files.txt" -Encoding UTF8
 try{
+ [IO.Directory]::CreateDirectory("$root\TV-Maroc")|Out-Null
  foreach($rel in $targets){
   $dst="$root\$rel"
   switch($rel){
@@ -98,16 +153,20 @@ try{
     elseif(Test-Path -LiteralPath $dst){Remove-Item -LiteralPath $dst}
    }
    'TV-Maroc\Decoder.txt' { [IO.File]::WriteAllText($dst,'0 0 0') }
-   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.0 beta') }
+   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.0 beta 2') }
+   'TV-Maroc\ffmpeg.exe' { Put-File $decoder.FullName $dst }
    'TV-Maroc\TVSound.asi' { Put-File "$base\plugins\TVRoom.asi" $dst }
    'Play-Moroccan-TV.cmd' {
     $lines=@('@echo off','setlocal','cd /d "%~dp0"','set "TV_MAROC_NATIVE=1"','if not exist logs mkdir logs','set "MOROCCAN_TV_LOG=%CD%\logs\moroccan-tv.err"')
-    $lines+='"%~dp0'+$exe.Name+'" %* 2>"%MOROCCAN_TV_LOG%"'
+    if($Launcher){
+     $lines+='cd /d "%~dp0'+$prefix+'" || exit /b 1'
+     $lines+='"%~dp0'+$prefix+$batch.Name+'" %* 2>"%MOROCCAN_TV_LOG%"'
+    }else{$lines+='"%~dp0'+$exe.Name+'" %* 2>"%MOROCCAN_TV_LOG%"'}
     $lines|Set-Content -LiteralPath $dst -Encoding ASCII
    }
    default { Put-File "$base\$rel" $dst }
   }
  }
  Write-Host "Installed. Backup: $bak"
- Write-Host 'Use your existing TV-enabled launcher or see README.md to enable the renderer. Press F8 at a playing TV.'
+ Write-Host "Start with $root\Play-Moroccan-TV.cmd or your existing TV-enabled launcher. Press F8 at a playing TV. Use restore.cmd to undo."
 }catch{Restore-Files $bak;throw}

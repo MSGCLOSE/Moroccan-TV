@@ -1,5 +1,13 @@
 # Release notes
 
+## v1.0.0-beta.2
+
+- Run setup.cmd for guided installation on compatible Windows x64 story builds. It detects nearby runners, checks the TV bridge, VISE file and WebView2, and selects HD or legacy mode.
+- Choose your existing batch launcher or direct launch. Start with Play-Moroccan-TV.cmd and press F8 at a playing TV.
+- Reuse a local radio decoder or select a standalone ffmpeg.exe. No automatic downloads.
+- Run restore.cmd with the same executable to undo the latest installation. Keep the extracted package and backup folder.
+- Fixed first installation of the legacy renderer when the TV folder does not exist yet.
+
 ## v1.0.0-beta.1
 
 First public beta of Moroccan TV by MSGCLOSE.

@@ -4,7 +4,7 @@
 
 **A smart TV for GTA VI story mode, created by MSGCLOSE**
 
-**[Download the Windows beta](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0-beta.1/Moroccan-TV-v1.0.0-beta.1.zip)** · [Install](#install) · [Compatibility](#compatibility) · [Edit channels](#make-your-own-lineup) · [Remote](#remote) · [Build from source](BUILD.md)
+**[Download the Windows beta](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0-beta.2/Moroccan-TV-v1.0.0-beta.2.zip)** · [Install](#install) · [Compatibility](#compatibility) · [Edit channels](#make-your-own-lineup) · [Remote](#remote) · [Build from source](BUILD.md)
 
 <img src="docs/Home.png" width="960" alt="Moroccan TV home screen with animated Moroccan zellige motifs and six apps">
 
@@ -12,11 +12,11 @@
 
 Watch live TV, listen to Moroccan radio or open YouTube, Twitch, Kick and Discord on a working in-game television. The picture sits on the TV itself, and the volume fades as you leave the room.
 
-**Windows x64 · v1.0.0-beta.1 · Offline story mode**  
+**Windows x64 · v1.0.0-beta.2 · Offline story mode**
 The default lineup includes 25 TV channels and 11 radio stations. Change either list in Notepad.
 
 > [!IMPORTANT]
-> A TV-enabled renderer is required. Run **check.cmd** before installing. Stock builds without the TV bridge need a [source patch](BUILD.md#adding-support-to-a-port).
+> **Can I just run setup.cmd?** Yes, if your game already has the Moroccan TV renderer, VISE and WebView2. Setup checks these before copying files. A stock VODKA or LARP build without the bridge needs a [source patch and rebuild](BUILD.md#adding-support-to-a-port) first. Installing VISE alone cannot add the picture.
 
 ## Preview
 
@@ -42,13 +42,17 @@ A version number alone does not establish compatibility. A successful check find
 
 ## Install
 
-1. Close the game and unzip the [release ZIP](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.0.0-beta.1/Moroccan-TV-v1.0.0-beta.1.zip) into a separate folder. Keep that folder for rollback.
-2. Run **check.cmd** and select the actual story executable beside `vise_core.dll`. For example, choose `vodka.exe` or `larp.exe` in the game's bin folder.
-3. Run **setup.cmd** and select the same executable. It verifies files, backs up replaced files, and installs the TV player and `plugins\TVRoom.asi`. No administrator access needed in a writable game folder.
-4. For radio, use a trusted [FFmpeg Windows build](https://ffmpeg.org/download.html). Copy its executable to `TV-Maroc\ffmpeg.exe`. The existing car mod's `plugins\gta6-custom-radio\radio-ffmpeg.exe` is also supported. Other apps work without FFmpeg.
-5. Start the game using your TV-enabled launcher. If creating your own, follow [Launcher setup](#launcher-setup). Turn on an in-game TV, wait for a normal program and press **F8**.
+1. Close the game and TV player. Extract the **Windows beta ZIP** into its own folder. Keep it for recovery.
+2. Double-click **setup.cmd**. Confirm the detected runner or pick **vodka.exe** or **larp.exe** beside **vise_core.dll**. Setup checks the HD or legacy bridge, VISE file, WebView2 runtime and package checksums. Use **check.cmd** for a dry run.
+3. **How do you normally start the game?** If you use a trusted .bat or .cmd file beside the runner or one folder above, select it in the next dialog. If you normally open the executable directly, click **Cancel** in the launcher dialog to use it directly.
+4. **Want radio?** Setup reuses a local TV or car radio decoder. If asked, select a trusted standalone [ffmpeg.exe](https://ffmpeg.org/download.html) to copy it, or click **Cancel** to skip radio. Setup downloads nothing and leaves system settings alone.
+5. Open **Play-Moroccan-TV.cmd** beside the game executable. It enables the bridge and calls your chosen launcher without editing it. If you normally supply extra arguments, pass them to this file. Turn on a TV, wait for a game program and press **F8**. Press **Ctrl + F8** to return to game TV.
 
-**Rollback** · Close the game, run **restore.cmd** and choose the same executable. Each run reverses one install. The installer keeps copies under `MoroccanTV-backups`. It leaves your saves, browser profile and runtime preferences alone.
+**If setup stops** · See [Compatibility](#compatibility) for missing prerequisites. Setup cannot install VISE or WebView2, patch a stock executable or infer custom shortcut arguments. Launchers that manage TV plugins themselves need [staged setup](#launcher-setup).
+
+### Undo the installation
+
+Close the game and player. Run **restore.cmd** from the same extracted package and choose the same game executable. Each run undoes one installation. It restores previous files and removes files added by setup, including the generated launcher and any decoder copied by setup. Backups and replaced files stay in **MoroccanTV-backups**. Your saves, browser profile, logs and runtime preferences stay on disk. Use your original launcher again.
 
 ## Make your own lineup
 

@@ -34,4 +34,21 @@ foreach($pipe in 'TVMarocHD-','TVMarocRC4-'){
 $blocked=$false
 try{& "$repo\Install.ps1" -Mode setup -Game $exe}catch{if($_.Exception.Message -like 'No compatible TV*'){$blocked=$true}else{throw}}
 if(!$blocked){throw 'Incompatible build accepted'}
-Write-Host 'PASS: both formats, custom lists, duplicates, invalid URLs, preserved edits, rollback, unsupported port.'
+$folder=Join-Path $dir 'Fresh bin'
+New-Item -ItemType Directory -Path $folder|Out-Null
+$exe="$folder\vodka.exe"
+[IO.File]::WriteAllText($exe,'TVMarocRC4-')
+[IO.File]::WriteAllText("$folder\vise_core.dll",'fixture')
+[IO.File]::WriteAllText("$dir\ffmpeg.exe",'decoder fixture')
+$launcher="$dir\Start Story (S).bat"
+Set-Content -LiteralPath $launcher -Encoding ASCII -Value @('@echo off','echo %TV_MAROC_NATIVE%-%1>test.txt','echo log 1>&2')
+$before=(Get-FileHash -LiteralPath $launcher).Hash
+& "$repo\check.cmd" $exe
+if($LASTEXITCODE -or (Test-Path "$folder\TV-Maroc")){throw 'Preflight failed'}
+& "$repo\setup.cmd" $exe -Launcher $launcher -FFmpeg "$dir\ffmpeg.exe"
+if($LASTEXITCODE -or !(Test-Path "$folder\TV-Maroc\ffmpeg.exe")){throw 'Fresh install failed'}
+& "$folder\Play-Moroccan-TV.cmd" sample
+if((Get-Content "$dir\test.txt") -ne '1-sample' -or !(Select-String -Path "$folder\logs\moroccan-tv.err" -Pattern 'log')){throw 'Launch failed'}
+& "$repo\restore.cmd" $exe
+if($LASTEXITCODE -or (Test-Path "$folder\TV-Maroc\ffmpeg.exe") -or (Test-Path "$folder\Play-Moroccan-TV.cmd") -or (Get-FileHash -LiteralPath $launcher).Hash -ne $before){throw 'Fresh rollback failed'}
+Write-Host 'PASS: both formats, custom lists, invalid URLs, preserved edits, unsupported port, fresh install, launcher, decoder and rollback.'
