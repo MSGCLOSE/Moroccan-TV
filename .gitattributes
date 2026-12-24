@@ -1,0 +1,7 @@
+*.cmd text eol=crlf
+payload/** -text
+*.png binary
+*.asi binary
+*.exe binary
+*.dll binary
+*.wav binary

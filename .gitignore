@@ -1,0 +1,16 @@
+/build/
+/frames.exe
+*.log
+*.pdb
+*.dat
+*.obj
+*.exp
+*.lib
+roomprofile*/
+**/EBWebView/
+**/MoroccanTV-backups/
+**/Decoder.txt
+**/RoomVolume.txt
+**/Brightness.txt
+**/ffmpeg.exe
+**/Profile/

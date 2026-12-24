@@ -1,0 +1,24 @@
+﻿Moroccan TV by MSGCLOSE
+GTA programs play normally until you press F8 near a playing TV.
+F8 opens Smart TV Home. Inside an app, F8 returns to Home.
+Choose GTA TV from Home or press Ctrl+F8 to return to normal programming.
+The picture uses the TV surface. Other matching videos may also change while active.
+Arrow keys or numpad 4/6/8/2 navigate. Enter or numpad 5 selects. Backspace or numpad 0 returns home.
+Radio and Live TV - left/right station, up/down volume. Enter retries radio.
+YouTube - Num Lock on. Numpad 4/6 left/right, 8/2 up/down, 5 click. Click Search or use F2. Type directly into YouTube on the TV, Enter to submit or Esc to cancel. Click fullscreen or use Numpad 9 for TV fill. Numpad 7 exits TV fill or goes back. Mouse wheel scrolls under the TV cursor. Use Page Up/Down for volume. Arrows highlight links, Enter selects or pauses.
+Plus and minus adjust brightness. Page Up increases volume and Page Down lowers it. Hold to repeat.
+Twitch and Kick: click a visible chat box with Numpad 5 or use F3. Enter sends through the site. Esc releases typing. Leave fullscreen to reveal chat first.
+Sign in on the TV with Numpad 1 or click Log in. Check the site address first. Stop recording or streaming before login. Numpad 5 clicks a field, F2 requests typing, Tab moves between fields and Esc returns to the pointer.
+Moroccan TV stays out of Alt+Tab. The output is 1920x1080. Source quality depends on the channel and connection. Native.log reports video dimensions.
+Twitch and Kick - use the same pointer as YouTube. Move with numpad 4/6/8/2. Press 5 to click, 9 for full TV, 7 to go back. F2 focuses a visible search field where supported.
+Walking away reduces volume. Leaving the detected room releases the picture. When another TV is closer, the app may exit. Press F8 there to start a new session.
+
+MSGCLOSE edition
+Left-click while facing a nearby TV for a brief F8 hint. F8 also works without the hint.
+Discord: choose the bottom-right tile. Use Numpad 5 to select a channel or chat box, or F3 to focus chat. Enter submits the message. Voice, video calls and downloads are disabled. Your screen can show private messages, so pause recording first.
+GTA TV is below the apps or use Ctrl+F8. Google may decline sign-in inside an embedded TV. Press F8 for Home.
+YouTube, Twitch, Kick and Discord with Num Lock on:
+Hold 4/6/8/2 to move the pointer. 5 clicks. 9 fills the TV. 3 exits fullscreen.
+Press Numpad 1 again in pointer mode to return to the app. No separate login window. Sites that require an external browser may not accept sign-in.
+The browser keeps site sessions in %LOCALAPPDATA%\TVMaroc\SmartTV\Profile. Do not share this folder. Sites may reject embedded sign-in or expire a session. Sign out through the site on shared PCs.
+Radio uses TV-Maroc\ffmpeg.exe or the existing car radio decoder. See README.md.
