@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 if not exist build mkdir build
 set "TV=payload\TV-Maroc"
-"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /unsafe /optimize+ /platform:x64 /target:winexe /codepage:65001 /out:"build\TVRoom.exe" /r:"%TV%\Microsoft.Web.WebView2.Core.dll" /r:"%TV%\Microsoft.Web.WebView2.WinForms.dll" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll src\TVFilter.cs src\Player.cs src\Catalog.cs src\Legacy.cs
+"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /unsafe /optimize+ /platform:x64 /target:winexe /codepage:65001 /out:"build\TVRoom.exe" /r:"%TV%\Microsoft.Web.WebView2.Core.dll" /r:"%TV%\Microsoft.Web.WebView2.WinForms.dll" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll src\MenuAudio.cs src\Cities.cs src\OS.cs src\TVFilter.cs src\Player.cs src\Catalog.cs src\Legacy.cs
 if errorlevel 1 exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist "%VISE_SOURCE%\sdk\include\vise_game.hpp" (

@@ -4,9 +4,9 @@
 
 **A smart TV for GTA VI story mode, created by MSGCLOSE**
 
-**Release · Windows x64 · Offline story 1.0.2.1 · 1.2.0**
+**Release · Windows x64 · Offline story 1.0.2.1 · 1.3.0**
 
-[**Download v1.2.0**](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.2.0/Moroccan-TV-v1.2.0.zip) · [Setup](#install) · [Controls](#remote) · [Undo](#undo-the-installation)
+[**Update an existing TV**](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-Update-v1.3.0.zip) · [**Full installer**](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-v1.3.0.zip) · [Setup](#install) · [Controls](#remote) · [Undo](#undo-the-installation)
 
 <img src="docs/Home.png" width="960" alt="Moroccan TV home screen">
 
@@ -14,20 +14,31 @@
 
 Watch live TV, listen to Moroccan radio or open YouTube, Twitch, Kick and Discord on a working in-game television. Edit the channel and station lists in Notepad.
 
-**New in v1.2.0** · Automatic ad blocking with full uBlock Origin, a startup fix for sound without picture, and more LARP and VODKA builds. [See test results](CHANGELOG.md#v120)
+**New in v1.3.0** · Six animated city themes, station logos, favorites, recent stations and a fix for game ads playing over TV audio. [Release notes](CHANGELOG.md#v130)
 
-## Preview
+## Update an existing installation
 
-| Startup | Radio Maroc |
-| :---: | :---: |
-| <img src="docs/Welcome.png" alt="Zellige welcome animation with the MSGCLOSE credit" width="460"> | <img src="docs/Radio.png" alt="Radio Maroc player with Medi1 Radio, animated levels and remote controls" width="460"> |
-| Press **F8** near a playing TV to open Home. | **4 / 6** switch stations. **PgUp / PgDn** adjust volume. |
+1. Extract the [update ZIP](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-Update-v1.3.0.zip) into its own folder. Close the game, player and launcher.
+2. Drag your port folder onto **update.cmd**. Check the destination and confirm. Repeat for each installed port.
+3. Start with your existing Moroccan TV shortcut. To undo one update, run **restore.cmd** and select the same runner.
 
-These previews come from the player interface. The sample radio logo illustrates [optional station artwork](#make-your-own-lineup). Press **Ctrl + F8** to return to the game broadcast.
+The update keeps your renderer, launcher, lists, saved levels and browser data. If you replaced the port or removed VISE, use the full installer below. For launcher-managed TVSound.asi installations pass `-Staged` on update and restore.
+
+![City themes and channel artwork](docs/Cities.png)
+
+### New HUD
+
+![Live TV channel logo, playback status, brightness and volume](docs/LiveHUD.png)
+
+*Player preview with the Essaouira wallpaper in place of broadcast footage.*
+
+| Channel guide | Radio |
+| --- | --- |
+| ![TV stations](docs/Guide.png) | ![Radio controls](docs/Radio.png) |
 
 ## Install
 
-**[Download Moroccan TV v1.2.0 for Windows x64](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.2.0/Moroccan-TV-v1.2.0.zip)** · [Release notes and checksums](https://github.com/MSGCLOSE/Moroccan-TV/releases/latest)
+**[Download Moroccan TV v1.3.0 for Windows x64](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-v1.3.0.zip)** · [Release notes and checksums](https://github.com/MSGCLOSE/Moroccan-TV/releases/latest)
 
 Extract the whole installer ZIP first. GitHub’s automatic source archives omit the compiled renderer packs. These are unofficial community builds. Back up your progress before changing a runner.
 
@@ -96,6 +107,8 @@ The initial catalog has 25 TV entries and 11 radio entries. Availability changes
 
 | Key | Action |
 | --- | --- |
+| Left / Right in a station list | Add or remove a favorite |
+| Settings → City | Left / Right changes the wallpaper and accent colors |
 | F8 / Ctrl + F8 | Home / original game TV |
 | Numpad 4, 6, 8, 2 | Navigate or move the web pointer |
 | Numpad 5 | Select or click |

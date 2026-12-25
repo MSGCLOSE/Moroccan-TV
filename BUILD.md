@@ -55,3 +55,5 @@ Before declaring a new port supported, test a copied save. Start near a playing 
 ## Renderer packs
 
 The installer ZIP includes the compiled packs. To run setup from a source checkout, copy the matching release's compiled .bin files into renderers alongside catalog.json. [Renderer sources and instructions](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.2.0/Renderer-source-v1.2.0.zip) are provided separately. Use the matching source folder in that archive for a rebuild. Do not apply the adapter twice.
+
+The v1.3.0 renderer packs are unchanged from v1.2.0. The update ZIP omits these packs. The Home interface, city illustrations and menu sound player are in src/OS.cs, src/Cities.cs and src/MenuAudio.cs.

@@ -148,7 +148,7 @@ partial class Maroc : Form {
   }catch{EndSearch();}
  }
  static Color Paper(){return Ink(0xfff4de);}
- static Color Indigo(){return Ink(0x212c57);}
+ static Color Indigo(){return Midnight;}
  static void Smooth(Graphics g){
   g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
   g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
@@ -157,15 +157,13 @@ partial class Maroc : Form {
   Smooth(g);
   int count=items.Length/2,step=count==7?85:count==6?96:count==5?112:138;
   int width=step*count+16,x=(640-width)/2,y=308;
-  Box(g,x,y+3,width,41,26,Color.FromArgb(85,15,19,49));
-  Box(g,x,y,width,41,26,Paper());
+  Box(g,x,y,width,39,19,Color.FromArgb(235,Midnight));
   for(int i=0;i<count;i++){
-   int l=x+9+i*step;string key=items[2*i];int kw=key.Length>3?52:key.Length==3?36:26;
-   if(i!=0)using(var sep=new Pen(Ink(0xe1d6c4),.7f))g.DrawLine(sep,l-5,y+11,l-5,y+30);
-   Box(g,l,y+11,kw,22,11,Ink(0xd8c9b2));
-   Box(g,l,y+9,kw,22,11,items[2*i]=="F8"?Ink(0xbc482f):Ink(accent));
-   Center(g,key,l+kw/2,y+20,12,Color.White,true);
-   Center(g,items[2*i+1],l+kw+(step-kw-5)/2,y+20,12,Indigo(),true);
+   int l=x+9+i*step;string key=items[2*i];int kw=key.Length>3?42:key.Length==3?32:23;
+   if(i!=0)Line(g,Color.FromArgb(65,Accent),.6f,l-5,y+12,l-5,y+27);
+   Box(g,l,y+10,kw,19,9,key=="F8"?Accent:Sky);
+   Center(g,key,l+kw/2,y+19,10,key=="F8"?Midnight:Color.White,true);
+   Center(g,items[2*i+1],l+kw+(step-kw-5)/2,y+19,11,Paper(),true);
   }
  }
  static void WebHints(Graphics g,App a){
@@ -174,7 +172,7 @@ partial class Maroc : Form {
   else if(a==App.Discord)KeysBar(g,col,"1","Login","5","Click","F3","Chat","7","Back","F8","Home");
   else KeysBar(g,col,"1","Login","5","Click","9","Fill","3","Exit","F2","Search","F3","Chat","F8","Home");
  }
- void Hint(Graphics g){
+ static void Hint(Graphics g){
   KeysBar(g,0x284b91,"4 / 6","Channel","PgUp","Louder","PgDn","Softer","+ / -","Light","F8","Home");
  }
  enum App { Home, Live, Radio, YouTube, Twitch, Kick, Discord }
@@ -186,7 +184,7 @@ partial class Maroc : Form {
  }
  volatile App app=App.Home;
  int tile,station,uiAt,entered;
- 
+
  string radioState="Select station";
  string[] stations={},urls={};
  string radioDir=Path.GetFullPath(Path.Combine(root,@"..\plugins\gta6-custom-radio"));
@@ -227,16 +225,16 @@ partial class Maroc : Form {
  static void Backdrop(Graphics g){
   g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
   g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-  using(var bg=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,W,H),Ink(0x083b38),Ink(0x060d18),36f))g.FillRectangle(bg,0,0,W,H);
+  using(var bg=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,W,H),Stone,Midnight,36f))g.FillRectangle(bg,0,0,W,H);
   float phase=Phase();
   for(int row=0;row<5;row++)for(int col=0;col<9;col++){
    float t=phase*2+col*.57f+row*.72f;
-   Rosette(g,col*82+(row%2)*41,10+row*82,42,t,Ink(0x63deb7),22+(int)(11*Math.Sin(t)));
+   Rosette(g,col*82+(row%2)*41,10+row*82,42,t,Accent,22+(int)(11*Math.Sin(t)));
   }
-  
+
  }
  static void Emblem(Graphics g,int x,int y,int radius){
-  Star(g,x,y,radius,Ink(0x7ff6cb),0);Star(g,x,y,radius*.83f,Ink(0xffcb74),.39f);
+  Star(g,x,y,radius,Accent,0);Star(g,x,y,radius*.83f,Ink(0xffcb74),.39f);
   using(var b=new SolidBrush(Ink(0xffefd4)))g.FillPolygon(b,new[]{new PointF(x-radius*.2f,y-radius*.31f),new PointF(x+radius*.32f,y),new PointF(x-radius*.2f,y+radius*.31f)});
  }
  static void Center(Graphics g,string text,int x,int y,int size,Color color,bool bold){
@@ -276,58 +274,17 @@ partial class Maroc : Form {
    Publish(f);
   }
  }
- static void PaintHome(Graphics g,int sel){
-  Backdrop(g);
-  var cream=Ink(0xfff1da);var mint=Ink(0x8af8d1);var gold=Ink(0xffcb74);
-  Emblem(g,48,42,20);
-  TextAt(g,"MOROCCAN TV",74,23,23,cream,true);
-  Box(g,314,25,173,29,26,Ink(0x172741));
-  Star(g,329,39,7,Ink(0xe8c28d),0);
-  Center(g,"Created by",371,39,11,Paper(),false);
-  Center(g,"MSGCLOSE",445,39,12,Ink(0xffcf80),true);
-  TextAt(g,DateTime.Now.ToString("HH:mm"),542,26,19,cream,true);
-  int[] palette={0x60edc2,0xffb762,0xff575a,0xb899ff,0x76f775,0xabb5ff};
-  for(int i=0;i<6;i++){
-   int x=30+(i%3)*196,y=79+(i/3)*111;bool chosen=i==sel;
-   Color accent=Ink(palette[i]),ink=chosen?Ink(0x071b22):cream;
-   if(chosen)Box(g,x-3,y-3,194,105,29,cream);
-   Box(g,x,y,188,99,24,chosen?accent:Ink(0x142c35));
-   var save=g.Save();g.SetClip(new Rectangle(x+75,y+2,106,82));
-   float angle=Phase()*(chosen?2:1)+i*.45f;
-   g.TranslateTransform(x+147,y+39);g.RotateTransform(angle*57.29578f);
-   Rosette(g,0,0,40,angle,chosen?Ink(0x073b35):accent,chosen?125:70);
-   g.Restore(save);
-   Box(g,x+13,y+11,36,32,15,chosen?Ink(0x0d292b):accent);
-   Color mark=chosen?accent:Ink(0x0d2426);int a=x+31,b=y+27;
-   using(var pen=new Pen(mark,2)){
-    if(i==1){for(int k=-2;k<=2;k++){int len=new[]{4,7,10,6,3}[k+2];g.DrawLine(pen,a+4*k,b-len,a+4*k,b+len);}}
-    else if(i==2){using(var brush=new SolidBrush(mark))g.FillPolygon(brush,new[]{new Point(a-5,b-8),new Point(a+9,b),new Point(a-5,b+8)});}
-    else if(i==3){g.DrawRectangle(pen,a-9,b-8,18,14);g.DrawLine(pen,a-5,b+6,a-5,b+10);g.DrawLine(pen,a-5,b+10,a,b+6);g.DrawLine(pen,a-2,b-5,a-2,b+1);g.DrawLine(pen,a+4,b-5,a+4,b+1);}
-    else if(i==5){g.DrawArc(pen,a-10,b-8,20,16,10,160);g.DrawArc(pen,a-10,b-7,20,13,185,170);using(var eyes=new SolidBrush(mark)){g.FillEllipse(eyes,a-6,b-2,4,5);g.FillEllipse(eyes,a+2,b-2,4,5);}}
-    else if(i==4)Center(g,"K",a,b,21,mark,true);
-    else {g.DrawRectangle(pen,a-10,b-6,20,13);g.DrawLine(pen,a-6,b+10,a+6,b+10);if(i==5){g.DrawLine(pen,a-5,b-10,a,b-6);g.DrawLine(pen,a+5,b-10,a,b-6);}else g.DrawEllipse(pen,a-2,b-2,4,4);}
-   }
-   TextAt(g,labels[i],x+11,y+44,19,ink,true);
-   TextAt(g,captions[i],x+12,y+71,12,chosen?ink:Ink(0xb2ced2),false);
-   if(chosen)TextAt(g,"↗",x+149,y+52,23,ink,true);
-  }
-  TextAt(g,"ARROWS   Move",29,316,12,mint,true);
-  TextAt(g,"5   Open",175,316,12,cream,true);
-  TextAt(g,"F8   Home",283,316,12,cream,true);
-  Box(g,419,305,188,37,14,sel==6?mint:Ink(0x142c35));
-  Center(g,"GTA TV    /    Ctrl + F8",513,323,13,sel==6?Ink(0x071b22):gold,true);
- }
  static void RadioCard(Graphics g,int n,string[] names,int volume,string state,string car,string extra,float[] bands=null){
   Smooth(g);
-  using(var brush=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,W,H),Ink(0x33205d),Ink(0x0c3660),35f))g.FillRectangle(brush,0,0,W,H);
-  for(int i=0;i<6;i++)Rosette(g,i*130,36,84,0,Ink(0xd4c0ff),32);
+  using(var brush=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,W,H),Stone,Midnight,35f))g.FillRectangle(brush,0,0,W,H);
+  for(int i=0;i<6;i++)Rosette(g,i*130,36,84,0,Accent,32);
   Emblem(g,50,44,20);TextAt(g,"Radio Maroc",79,25,25,Paper(),true);
   Center(g,"VOLUME   "+volume+"%",539,43,14,Paper(),true);
   Box(g,27,85,586,191,37,Paper());
-  Rosette(g,544,175,62,0,Ink(0x8552b0),42);
+  Rosette(g,544,175,62,0,Stone,42);
   for(int i=0;i<32;i++){
    int h=2+(int)(19*(bands==null||volume==0||state!="Playing"?0:bands[i]));
-   Box(g,217+i*12,249-h,7,h*2,4,Ink(i<12?0x126b73:i<23?0x514195:0x9e4377));
+   Box(g,217+i*12,249-h,7,h*2,4,i<12?Stone:i<23?Midnight:Sky);
   }
   Box(g,48,108,144,144,29,Color.White);
   if(n>=0&&n<names.Length){
@@ -336,15 +293,15 @@ partial class Maroc : Form {
     float size=Math.Min(128f/logo.Width,128f/logo.Height);
     float w=logo.Width*size,h=logo.Height*size;g.DrawImage(logo,120-w/2,180-h/2,w,h);
    }}catch{Center(g,"FM "+(n+1),120,180,24,Indigo(),true);}
-   TextAt(g,"STATION    "+(n+1).ToString("00")+"   /   "+names.Length,215,118,13,Ink(0x7b459e),true);
+   TextAt(g,"STATION    "+(n+1).ToString("00")+"   /   "+names.Length,215,118,13,Stone,true);
    TextAt(g,names[n],212,145,names[n].Length>14?26:31,Indigo(),true);
   }
-  TextAt(g,volume==0?"Muted":state,215,204,16,Ink(0x44476a),true);
+  TextAt(g,volume==0?"Muted":state,215,204,16,Stone,true);
   KeysBar(g,0x634699,"4 / 6","Station","PgUp","Louder","PgDn","Softer","Enter","Retry","F8","Home");
  }
  void RenderMenu(){
   using(var frame=new Bitmap(FW,FH,PixelFormat.Format32bppArgb))using(var g=Graphics.FromImage(frame)){
-   g.ScaleTransform(3,3);if(app==App.Home)PaintHome(g,tile);
+   g.ScaleTransform(3,3);if(app==App.Home){uiVolume=vol;uiLight=brightness;PaintHome(g,tile);}
    else{
     RadioCard(g,station,stations,vol,radioState,radioDir,Path.Combine(root,"StationArt"),radio==null?null:radio.Bands());
    }
@@ -356,7 +313,7 @@ partial class Maroc : Form {
  void Publish(Bitmap frame){
   int left=unchecked(hudUntil-now);
   if(left>0&&left<=1400&&!searching&&!accountOpen){
-   using(var g=Graphics.FromImage(frame)){g.ScaleTransform(3,3);Smooth(g);Box(g,183,14,274,35,20,Paper());Center(g,"Brightness  "+brightness+"%     Volume  "+vol+"%",320,31,15,Indigo(),true);}
+   using(var g=Graphics.FromImage(frame)){g.ScaleTransform(3,3);Smooth(g);Box(g,183,14,274,35,20,Accent);Center(g,"Brightness  "+brightness+"%     Volume  "+vol+"%",320,31,15,Indigo(),true);}
   }
   var buf=System.Threading.Interlocked.Exchange(ref spare,null);
   var fresh=ConvertFrame(frame,curve,buf);
@@ -467,7 +424,11 @@ partial class Maroc : Form {
    }
    if(!stopped)status="Unavailable - Enter to retry";
   }
+  public void StartMenu(Stream s){
+   gain=100;var t=new System.Threading.Thread(()=>{try{Pump(s,-777,now);}catch(Exception){Log("Menu audio output unavailable");}});t.IsBackground=true;t.Start();
+  }
   void Pump(Stream source,int index,int begin){
+   int block=index==-777?1920:DirectRadio.block,count=index==-777?3:DirectRadio.count;
    var fmt=new Format{tag=1,channels=2,rate=48000,bytes=192000,align=4,bits=16};
    IntPtr output=IntPtr.Zero;int size=Marshal.SizeOf(typeof(Header)),prepared=0;
    IntPtr[] headers=new IntPtr[count];
@@ -483,7 +444,7 @@ partial class Maroc : Form {
       if(waveOutOpen(out output,uint.MaxValue,ref fmt,IntPtr.Zero,IntPtr.Zero,0)!=0)throw new IOException("Output unavailable");
       for(int i=0;i<count;i++){
        IntPtr header=headers[i]=Marshal.AllocHGlobal(size+block);
-       Marshal.StructureToPtr(new Header{data=IntPtr.Add(header,size),size=block},header,false);
+       Marshal.StructureToPtr(new Header{data=IntPtr.Add(header,size),size=(uint)block},header,false);
        if(waveOutPrepareHeader(output,header,size)!=0)throw new IOException("Header unavailable");
        prepared++;
       }
@@ -491,9 +452,9 @@ partial class Maroc : Form {
      IntPtr slot=headers[cursor];
      while(!stopped&&(Marshal.ReadInt32(slot,IntPtr.Size*2+8)&16)!=0)System.Threading.Thread.Sleep(4);
      if(stopped)return;
-     Analyze(buf);Scale(buf,gain);Marshal.Copy(buf,0,IntPtr.Add(slot,size),block);
+     if(index!=-777){Analyze(buf);Scale(buf,gain);}Marshal.Copy(buf,0,IntPtr.Add(slot,size),block);
      if(waveOutWrite(output,slot,size)!=0)throw new IOException("Write failed");
-     if(status!="Playing"){status="Playing";Log("Direct radio "+index+" ready in "+unchecked(now-begin)+" ms");}
+     if(index!=-777&&status!="Playing"){status="Playing";Log("Direct radio "+index+" ready in "+unchecked(now-begin)+" ms");}
      cursor=(cursor+1)%count;
     }
    }finally{
@@ -511,7 +472,7 @@ partial class Maroc : Form {
  void Tune(){
   StopRadio();
   if(urls.Length==0){radioState="No stations";return;}
-  radioState="Connecting";entered=now;uiAt=now-1200;
+  Remember(true,station);radioState="Connecting";entered=now;uiAt=now-1200;
   browser.CoreWebView2.IsMuted=true;Log("Tune direct "+station+" "+stations[station]);
   radio=new DirectRadio();radio.gain=focused?level:0;
   radio.Start(File.Exists(Path.Combine(root,"ffmpeg.exe"))?Path.Combine(root,"ffmpeg.exe"):Path.Combine(radioDir,"radio-ffmpeg.exe"),urls[station],station);
@@ -558,6 +519,7 @@ partial class Maroc : Form {
   uiAt=now-100;
  }
  void Go(App next){
+  if(next==App.Home){page=cursor=0;if(app!=App.Home)Cue(3);}else AudioLevel(focused?level:0);
   StopRadio();
   ListenWheel(Web(next));
   CancelNext();canWarm=false;playing=false;repeatDir=0;entered=now;uiAt=now-1200;
@@ -568,11 +530,6 @@ partial class Maroc : Form {
   if(Web(next)){browser.ZoomFactor=next==App.YouTube?1.95:next==App.Discord?1.2:1.45;browser.CoreWebView2.Navigate(next==App.Discord?"https://discord.com/app":next==App.Kick?"https://kick.com/":"https://www."+Domain(next)+"/");return;}
   browser.CoreWebView2.Navigate("about:blank");
  }
- static int MoveTile(int sel,int x,int y){if(sel==6)return y<0?5:y>0?2:x!=0?5:6;
-  if(x!=0)return sel/3*3+(sel%3+x+3)%3;
-  if(y>0&&sel>=3)return 6;
-  if(y<0&&sel<3)return 6;
-  return y!=0?(sel+3)%6:sel;}
  static void CheckSmart(){
   if(!DirectRadio.Args("https://stream.bodkas.com/playlist?id=chadafmradio").Contains("12000000")||!DirectRadio.Args("https://stream.bodkas.com/playlist?id=chadafmradio",1).Contains("https://stream.bodkas.com/playlist?id=chadafmradio")||!DirectRadio.Args("https://stream.bodkas.com/playlist?id=chadafmradio",2).Contains("-f aac"))throw new Exception("Chada routing");
   if(!DirectRadio.Args("https://example.invalid/live.mp3").Contains("-icy 1")||
@@ -584,7 +541,7 @@ partial class Maroc : Form {
   DirectRadio.Scale(fixture,0);if(BitConverter.ToInt32(fixture,0)!=0)throw new Exception("Mute");
   Log("Direct radio routing, volume and mute passed");
   if(Bound(-20,W)!=0||Bound(705,W)!=639||Bound(380,H)!=359||Bound(151,H)!=151)throw new Exception("Pointer limits");
-  if(MoveTile(0,1,0)!=1||MoveTile(1,0,1)!=4||MoveTile(4,-1,0)!=3||MoveTile(5,0,1)!=6||MoveTile(6,0,-1)!=5||MoveTile(3,0,-1)!=0||MoveTile(3,-1,0)!=5)throw new Exception("Navigation");
+  if(MoveOS(0,1,0)!=1||MoveOS(0,-1,0)!=5||MoveOS(5,0,1)!=9||MoveOS(6,-1,0)!=9||MoveOS(8,0,-1)!=3)throw new Exception("Navigation");
   using(var b=new Bitmap(FW,FH))using(var g=Graphics.FromImage(b)){g.ScaleTransform(3,3);PaintHome(g,0);b.Save(Path.Combine(root,"Smart.png"));System.Threading.Thread.Sleep(120);PaintHome(g,0);b.Save(Path.Combine(root,"Smart2.png"));if(System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(Path.Combine(root,"Smart.png")),File.ReadAllBytes(Path.Combine(root,"Smart2.png"))))throw new Exception("Home frozen");Log("Home animation passed");}
   using(var b=new Bitmap(FW,FH))using(var g=Graphics.FromImage(b)){g.ScaleTransform(3,3);Boot(g);b.Save(Path.Combine(root,"Boot.png"));}
   if(SearchUrl(" A&B ")!="https://www.youtube.com/results?search_query=A%26B")throw new Exception("Search URL");Log("Smart TV search, navigation and menu passed");
@@ -806,6 +763,7 @@ partial class Maroc : Form {
   int x=((right|key(102))?1:0)-((left|key(100))?1:0);
   int y=((down|key(98))?1:0)-((up|key(104))?1:0);
   bool ok=enter||pad,back=key(8)|key(96);
+  if(app==App.Home)return Shell(x,y,ok,back);
   if(back){Go(App.Home);return true;}
   if(Web(app)){
    if(key(97)||accountRequested){accountRequested=false;await Account();return true;}
@@ -813,14 +771,7 @@ partial class Maroc : Form {
    x=(right?1:0)-(left?1:0);y=(down?1:0)-(up?1:0);ok=enter;
    await Pointer(pad);if(searching)return true;
   }
-  if(app==App.Home){
-   tile=MoveTile(tile,x,y);if(x!=0||y!=0)uiAt=now-1200;
-   if(ok){
-    if(tile==6){Log("GTA TV requested");Environment.ExitCode=42;Close();return true;}
-    Go((App)(tile+1));return true;
-   }
-  }else if(Web(app)){
-   if(key(99)){
+  if(Web(app)){   if(key(99)){
     if(browser.CoreWebView2.ContainsFullScreenElement)await browser.CoreWebView2.ExecuteScriptAsync("if(document.fullscreenElement)document.exitFullscreen()");
     if(tvFull)await ToggleFull();
     return true;
@@ -842,7 +793,7 @@ partial class Maroc : Form {
    // The numpad drives only the WebView pointer here.
   }else{
    if(x!=0){
-    if(app==App.Radio&&urls.Length>0){station=(station+urls.Length+x)%urls.Length;Tune();}
+    if(app==App.Radio||app==App.Live)Cue(1);if(app==App.Radio&&urls.Length>0){station=(station+urls.Length+x)%urls.Length;Tune();}
     else if(app==App.Live&&unchecked(now-requestedAt)>110){Switch(x);return true;}
    }
    if(app==App.Radio&&ok)Tune();
@@ -867,7 +818,7 @@ partial class Maroc : Form {
    if(unchecked(now-entered)>12000&&(radioState=="Loading"||radioState=="Buffering"))radioState="Enter to retry";
   }
   b.IsMuted=level==0||!focused||unchecked(now-entered)<500;
-  
+
   if(unchecked(now-uiAt)<52)return;
   uiAt=now;
   using(var stream=new MemoryStream()){
@@ -938,7 +889,7 @@ partial class Maroc : Form {
   Log("Room projection and volume tests passed");
  }
 
- 
+
  byte[] pending;
  readonly System.Threading.AutoResetEvent wake=new System.Threading.AutoResetEvent(false);
  static byte[] HoldFrame(byte[] next,byte[] previous,byte[] card,int age){
@@ -1014,13 +965,19 @@ partial class Maroc : Form {
   return yuv;
  }
  static void Banner(Graphics g,int id,int volume,int light,string status){
-  Smooth(g);Box(g,20,16,600,44,25,Paper());Box(g,29,22,44,32,16,Indigo());
-  Center(g,(id+1).ToString("00"),51,38,16,Paper(),true);
-  Center(g,title[id],167,38,title[id].Length>16?13:17,Indigo(),true);
-  Box(g,268,25,105,26,22,Ink(status=="LIVE"?0xb83243:0x655297));
-  Center(g,status,320,38,12,Color.White,true);
-  Center(g,"Vol  "+volume+"%",433,38,15,Indigo(),true);
-  Center(g,"Light  "+light+"%",545,38,15,Indigo(),true);
+  Smooth(g);
+  Box(g,26,15,588,47,20,Color.FromArgb(238,Midnight));
+  Badge(g,Id(false,id),61,38);
+  Center(g,(id+1).ToString("00"),102,38,12,Accent,true);
+  Center(g,title[id],193,38,title[id].Length>18?10:title[id].Length>14?12:15,Paper(),true);
+  Box(g,276,27,96,22,15,Sky);
+  Center(g,status,324,38,11,Accent,true);
+  for(int i=0;i<2;i++){
+   int x=391+108*i,v=i==0?volume:light;
+   Center(g,i==0?"VOLUME":"LIGHT",x+23,33,9,Paper(),true);
+   Center(g,v+"%",x+75,33,11,Accent,true);
+   R(g,Sky,x,45,90,3);R(g,Accent,x,45,90*Math.Min(100,Math.Max(0,v))/100f,3);
+  }
  }
  static void VerifyNative(){
   using(var image=new Bitmap(FW,FH))using(var g=Graphics.FromImage(image)){
@@ -1166,7 +1123,7 @@ partial class Maroc : Form {
   Controls.Add(browser);browser.Dock=DockStyle.Fill;
   Shown+=Init;
   timer.Interval=20;timer.Tick+=Tick;
-  FormClosed+=delegate{StopRadio();EndSearch();ListenWheel(false);stopping=true;wake.Set();timer.Stop();CancelNext();panel.Dispose();browser.Dispose();if(mem!=null)mem.Dispose();if(map!=null)map.Dispose();};
+  FormClosed+=delegate{StopAudio();StopRadio();EndSearch();ListenWheel(false);stopping=true;wake.Set();timer.Stop();CancelNext();panel.Dispose();browser.Dispose();if(mem!=null)mem.Dispose();if(map!=null)map.Dispose();};
  }
  protected override bool ShowWithoutActivation{get{return true;}}
  async void Init(object o,EventArgs e){
@@ -1187,7 +1144,7 @@ partial class Maroc : Form {
    Adjust(File.Exists(brightnessFile)&&int.TryParse(File.ReadAllText(brightnessFile),out saved)?saved:75,false);
    if(File.Exists(volumeFile)&&int.TryParse(File.ReadAllText(volumeFile),out saved))vol=Math.Max(0,Math.Min(100,saved));
    Log("Room live volume "+vol+"% | "+"Numpad 4/6 channel, 8/2 volume");
-   started=now;requestedAt=unchecked(now-1000);LoadStations();Go(App.Home);timer.Start();
+   started=now;requestedAt=unchecked(now-1000);LoadStations();StartAudio();Go(App.Home);timer.Start();
   }catch(Exception ex){Log(ex.Message);Close();}
  }
  CoreWebView2Environment sharedEnv;
@@ -1258,7 +1215,7 @@ partial class Maroc : Form {
  void Commit(){
   var old=browser;
   old.CoreWebView2.IsMuted=true;
-  browser=waiting;waiting=null;ready=false;channel=wanted;wanted=-1;
+  browser=waiting;waiting=null;ready=false;channel=wanted;Remember(false,channel);wanted=-1;
   browser.Dock=DockStyle.Fill;browser.BringToFront();
   browser.CoreWebView2.IsMuted=test||!focused||!attached||level<=0;
   canWarm=true;
@@ -1274,7 +1231,7 @@ partial class Maroc : Form {
    else Prepare(next,false);
    return;
   }
-  canWarm=true;
+  canWarm=true;Remember(false,channel);
   changed=now;check=now;info=now;playing=false;frames=0;fail=0;retries=0;
   browser.CoreWebView2.IsMuted=true;browser.CoreWebView2.Navigate(ChannelUrl(channel));Log("channel "+title[channel]);
  }
@@ -1285,7 +1242,7 @@ partial class Maroc : Form {
   }
   busy=true;
   try{
-   if(searching){await TypingTick();return;}if(!ReadRoom()){Close();return;} if(radio!=null)radio.gain=focused?level:0; int signal=mem.ReadInt32(68);if(signal!=homeSeq){homeSeq=signal;tile=0;Go(App.Home);RenderMenu();return;}
+   if(searching){await TypingTick();return;}if(!ReadRoom()){Close();return;} AudioLevel(focused&&!away?level:0);if(radio!=null)radio.gain=focused?level:0; int signal=mem.ReadInt32(68);if(signal!=homeSeq){homeSeq=signal;tile=selection=0;Go(App.Home);RenderMenu();return;}
    if(accountOpen){
     if(!focused||away||range>7.5f){if(away||range>7.5f)Go(App.Home);return;}
     if(unchecked(now-ignoreUntil)>=0)await AccountKeys();
@@ -1363,16 +1320,12 @@ partial class Maroc : Form {
   info=now;Log("TV brightness "+brightness+" black="+curve[0]+" mid="+curve[128]+" peak="+curve[255]);
  }
  [STAThread]static void Main(string[] args){
-  try{SetProcessDPIAware();LoadCatalog();if(args.Length>0&&args[0]=="check"){Environment.ExitCode=invalid==0&&title.Length>0?0:2;return;}if(args.Length>0&&args[0]=="verify"){CheckSmart();var probe=new byte[3110400];probe[1921]=23;probe[2073600]=44;probe[2592000]=99;var small=new byte[691200];ToLegacy(probe,small);if(small[0]!=23||small[230400]!=44||small[460800]!=99)throw new Exception("Legacy frame");VerifyHold();VerifyNative();return;}bool unique;using(var gate=new System.Threading.Mutex(true,"Local\\RC4TVRoom"+string.Join("",args),out unique)){
+  try{SetProcessDPIAware();LoadCatalog();
+  if(args.Length==1&&args[0]=="preview"){pref=Path.Combine(Path.GetDirectoryName(pref),"preview.txt");LoadOS();Application.EnableVisualStyles();Application.Run(new Preview());return;}
+  if(args.Length==1&&args[0]=="oscheck"){VerifyOS();return;}
+  if(args.Length==0||args[0]=="--host")LoadOS();
+  if(args.Length>0&&args[0]=="check"){Environment.ExitCode=invalid==0&&title.Length>0?0:2;return;}if(args.Length>0&&args[0]=="verify"){CheckSmart();var probe=new byte[3110400];probe[1921]=23;probe[2073600]=44;probe[2592000]=99;var small=new byte[691200];ToLegacy(probe,small);if(small[0]!=23||small[230400]!=44||small[460800]!=99)throw new Exception("Legacy frame");VerifyHold();VerifyNative();return;}bool unique;using(var gate=new System.Threading.Mutex(true,"Local\\RC4TVRoom"+string.Join("",args),out unique)){
    if(!unique)return;Application.EnableVisualStyles();Application.Run(new Maroc(args));Log("ended "+string.Join("",args));
   }}catch(Exception e){Environment.ExitCode=1;Log(e.ToString());}
  }
 }
-
-
-
-
-
-
-
-

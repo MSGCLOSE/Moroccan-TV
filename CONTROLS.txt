@@ -1,4 +1,5 @@
-﻿Moroccan TV by MSGCLOSE
+Moroccan TV by MSGCLOSE
+Settings > City changes the wallpaper and colors. Left or right in a station list toggles a favorite.
 GTA programs play normally until you press F8 near a playing TV.
 F8 opens Smart TV Home. Inside an app, F8 returns to Home.
 Choose GTA TV from Home or press Ctrl+F8 to return to normal programming.

@@ -23,7 +23,7 @@ foreach($pipe in 'TVMarocHD-','TVMarocRC4-'){
  Set-Content $list -Encoding UTF8 -Value @('# test','Local sample=https://example.invalid/live.m3u8?a=b&c=d')
  Set-Content "$folder\TV-Maroc\Radio.txt" -Encoding UTF8 -Value '# radio off'
  Run-Player verify 0
- & "$repo\Install.ps1" -Mode setup -Game $exe
+ & "$repo\Install.ps1" -Mode update -Game $exe
  if(!(Select-String -LiteralPath $list -SimpleMatch -Pattern 'Local sample=')){throw 'Lost custom list'}
  Add-Content $list -Value @('Local sample=https://example.invalid/dup','bad=file:///test','no equals sign')
  Run-Player check 2

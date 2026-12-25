@@ -1,5 +1,8 @@
-MOROCCAN TV     /     MSGCLOSE     /     v1.2.0
+MOROCCAN TV     /     MSGCLOSE     /     v1.3.0
 
+Already installed? Close the game and launcher, then drag each port folder onto update.cmd. Keep your existing shortcut. Use restore.cmd to undo one update.
+
+First installation
 Close the launcher and game first.
 Drag the port folder or launcher shortcut onto setup.cmd.
 Review the destination and click Yes.

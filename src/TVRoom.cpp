@@ -82,7 +82,7 @@ static void watchTV(bool live,const Vec3* preset=nullptr){
  static DWORD checked=0;static vise::NativeHandle selected{};
  if(!live||!preset||target.valid()){checked=0;selected={};}
  else if(!checked||n-checked>=200){
-  bool first=!checked;checked=n;int match=-1,unique=-1;float best=1.6f;
+  bool first=!checked;checked=n;int match=-1,unique=-1;float best=2.5f;
   for(int j=0;j<64;j++){
    auto& item=slots[j];if(!item.entity.valid())continue;
    if(item.tv){if(unique==-1)unique=j;else if(unique>=0&&!(slots[unique].entity==item.entity))unique=-2;}
@@ -90,7 +90,7 @@ static void watchTV(bool live,const Vec3* preset=nullptr){
    auto pos=inv.try_call<Vec3>(vise::natives::ENTITY::GET_ENTITY_COORDS,item.entity,true);
    if(pos){float d=distance(*pos,*preset);if(d<best){match=j;best=d;}}
   }
-  if(match<0&&unique>=0)match=unique;
+  if(match<0&&unique>=0&&slots[unique].tv)match=unique;
   auto next=match>=0?slots[match].entity:vise::NativeHandle{};
   if(first||!(selected==next)){char line[96];sprintf_s(line,"TVAudio screen group via movie %d",match);logline(line);}
   selected=next;
@@ -169,7 +169,7 @@ static void VISE_CALL tick(void*,double){
  }
  if(request&&!player){toggle=true;request=false;logline("Smart TV F8 start");}
  const bool presetRoom=hotelMode||(!custom&&distance(center,home)<.1f);
- watchTV(enabled&&(presetRoom||target.valid())&&out->active&&out->range<=12&&!out->away&&!toggle,presetRoom?&center:nullptr);
+ watchTV(enabled&&(presetRoom||custom||target.valid())&&out->active&&out->range<=12&&!out->away&&!toggle,(presetRoom||custom)?&center:nullptr);
  if(enabled&&toggle){manualOff=true;automatic=false;enabled=false;out->active=0;logline("TVRoom off");return;}
   if(toggle||mark){manualOff=true;automatic=false;stable=0;}
  const DWORD clock=GetTickCount();

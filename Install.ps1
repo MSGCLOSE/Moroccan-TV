@@ -1,5 +1,5 @@
-param(
- [ValidateSet('setup','restore','check')][string]$Mode='setup',
+﻿param(
+ [ValidateSet('setup','restore','check','update')][string]$Mode='setup',
  [Parameter(Position=0)][string]$Game,
  [switch]$Staged,
  [string]$Launcher,
@@ -43,9 +43,10 @@ if($exe.Extension -ne '.exe'){throw 'Select the actual .exe file beside your VIS
 $root=$exe.DirectoryName
 $base=Join-Path $PSScriptRoot 'payload'
 $backupRoot=Join-Path $root 'MoroccanTV-backups'
-$targets=@('TV-Maroc\Legacy.txt')
-foreach($f in Get-ChildItem -LiteralPath $base -File -Recurse){
- $targets+=$f.FullName.Substring($base.Length+1)
+$targets=@('TV-Maroc\Legacy.txt','TV-Maroc\Home.wav')
+foreach($entry in Get-Content -LiteralPath "$PSScriptRoot\SHA256SUMS"){
+ if($entry -notmatch '^[A-Fa-f0-9]{64}  ((?:TV-Maroc|plugins)\\.+)$'){throw 'Invalid package manifest'}
+ $targets+=$Matches[1]
 }
 if($Staged){$targets=$targets -replace '^plugins\\TVRoom\.asi$','TV-Maroc\TVSound.asi'}
 $targets+='Play-Moroccan-TV.cmd'
@@ -138,7 +139,15 @@ function Restore-Files($dir){
  try{Set-TVShortcut $dir -Undo}catch{Write-Warning "Shortcut left in place. $_"}
  Rename-Item -LiteralPath "$dir\files.txt" -NewName 'restored.txt'
 }
-if($Mode -ne 'check' -and (Get-Process -Name @($exe.BaseName,'TVRoom','vodka-launcher','larp-launcher','larp-znver5') -ErrorAction SilentlyContinue)){throw 'Close the game and TV player first.'}
+if($Mode -ne 'check'){
+ $busy=Get-Process -Name @($exe.BaseName,'TVRoom','vodka-launcher','larp-launcher','larp-znver5') -ErrorAction SilentlyContinue
+ foreach($proc in $busy){
+  if(!$proc.Path -or $proc.Path.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase) -or
+     ($proc.Name -eq 'larp-launcher' -and $proc.Path -eq (Join-Path (Split-Path $root -Parent) 'larp-launcher.exe'))){
+   throw 'Close the selected game, launcher and TV player first.'
+  }
+ }
+}
 Assert-LocalFile 'MoroccanTV-backups'
 if($Mode -eq 'restore'){
  if($interactive -and !(Confirm-Dependency "Restore the latest Moroccan TV backup in $root ?")){return}
@@ -187,7 +196,6 @@ if($exe.Name -like 'larp*.exe'){
   }
  }
 }
-if($Mode -ne 'check' -and (Get-Process -Name 'vodka-launcher','larp-launcher','larp-znver5' -ErrorAction SilentlyContinue)){throw 'Close the port launcher and game before installing or restoring.'}
 $needsVise=!(Test-Path -LiteralPath "$root\vise_core.dll" -PathType Leaf)
 if(!$Staged -and (Test-Path -LiteralPath "$root\TV-Maroc\TVSound.asi")){throw 'Found a launcher-managed TV plugin. See the staged install instructions to avoid duplicate plugins.'}
 if($Staged -and (Test-Path -LiteralPath "$root\plugins\TVRoom.asi")){throw 'An active TVRoom plugin already exists.'}
@@ -199,6 +207,14 @@ foreach($item in Get-Content -LiteralPath "$PSScriptRoot\SHA256SUMS"){
  if((Get-FileHash -LiteralPath "$base\$name").Hash -ne $hash){throw "Damaged file: $name"}
 }
 $hasRadio=(Test-Path -LiteralPath "$root\plugins\gta6-custom-radio\radio-ffmpeg.exe" -PathType Leaf) -or (Test-Path -LiteralPath "$root\TV-Maroc\ffmpeg.exe" -PathType Leaf)
+if($Mode -eq 'update'){
+ if(!(Test-Path -LiteralPath "$root\Moroccan-TV-version.txt" -PathType Leaf) -or !(Test-Path -LiteralPath "$root\TV-Maroc\TVRoom.exe" -PathType Leaf)){
+  throw 'No installed Moroccan TV found here. Use setup.cmd for a fresh installation.'
+ }
+ if($needsVise -or $adapters.Count){throw 'Your renderer or VISE needs repair. Run setup.cmd instead.'}
+ if($interactive -and !(Confirm-Dependency "Update Moroccan TV to 1.3.0 in $root ? Keep existing launcher, lists and levels. Includes full uBlock Origin in the TV browser. Use restore.cmd to undo.")){return}
+ $targets=@($targets|Where-Object {$_ -notin 'Play-Moroccan-TV.cmd','TV-Maroc\Decoder.txt','TV-Maroc\Legacy.txt'})
+}
 if($needsVise){
  foreach($rel in ($viseFiles+@('ViceHook.dll','mods\ViceHook.dll','plugins\ViceHook.dll'))){
   Assert-LocalFile $rel
@@ -207,7 +223,8 @@ if($needsVise){
  if($Mode -eq 'check'){Write-Host 'VISE missing. Setup can install VISE 0.9.8 for offline story 1.0.2.1.'}
  }
 if($interactive -and $Mode -eq 'setup'){
- $plan=@("Install Moroccan TV for offline story 1.0.2.1?",$exe.FullName,'')
+ $plan=@("Install Moroccan TV 1.3.0 for offline story 1.0.2.1?",$exe.FullName,'')
+ if(Test-Path -LiteralPath "$root\Moroccan-TV-version.txt"){$plan+="Upgrade detected. Your channel lists and saved TV levels stay in place. Restore once to return to your previous TV."}
  if($Launcher){$plan+="The TV shortcut will use this launcher: $Launcher"}
  if($adapters.Count){$plan+="Back up and replace the matched runner with $($adapters[0].title) + TV."}
  if($adapters.Count -gt 1){$plan+='Both LARP CPU variants will use the universal build until restored.'}
@@ -215,7 +232,7 @@ if($interactive -and $Mode -eq 'setup'){
  if(!$hasRadio -and !$FFmpeg){$plan+='Install FFmpeg for radio.'}
  $plan+='Install Microsoft WebView2 if missing. This shared runtime remains after rollback.'
  $plan+='Enable full uBlock Origin 1.78.2 in the TV browser. It can read and filter sites in that profile.'
- $plan+='Create a Moroccan TV desktop shortcut for this port.'
+ $plan+='Uses a separate browser profile and the Moroccan TV shortcut.'
  $plan+='Use restore.cmd to undo the game-folder changes and remove the new shortcut.'
  if(!(Confirm-Dependency ($plan -join [Environment]::NewLine))){Write-Host 'Cancelled. No files changed. Drag the shortcut onto setup.cmd to try again.'; return}
  $InstallVISE=$true
@@ -248,7 +265,7 @@ $hasRadio=(Test-Path -LiteralPath "$root\plugins\gta6-custom-radio\radio-ffmpeg.
 if($hasRadio){Write-Host 'Radio decoder already present.'}
 else{Write-Host 'Optional radio decoder missing. Setup can copy a trusted standalone ffmpeg.exe.'}
 if($Mode -eq 'check'){if($adapters.Count){Write-Host 'Renderer upgrade available in this package.'};Write-Host 'Preflight complete. No files changed. Run setup.cmd to install.';return}
-if($interactive -and !$Staged -and !$Launcher -and !$defaultLauncher -and !$Wizard){
+if($Mode -ne 'update' -and $interactive -and !$Staged -and !$Launcher -and !$defaultLauncher -and !$Wizard){
  $picker=New-Object Windows.Forms.OpenFileDialog
  $picker.Title='Choose your usual trusted game launcher or Cancel for direct EXE launch'
  $picker.Filter='Game launcher (*.cmd, *.bat)|*.cmd;*.bat'
@@ -263,7 +280,7 @@ if($Launcher){
  elseif($batch.DirectoryName -eq (Split-Path $root -Parent)){$prefix='..\'}
  else{throw 'Choose a launcher beside the runner or one folder above it.'}
 }
-if(!$hasRadio){
+if(!$hasRadio -and $Mode -ne 'update'){
  if(!$FFmpeg -and ($InstallFFmpeg -or (Confirm-Dependency 'Download FFmpeg 9.1 Essentials from GyanD for radio? Choose No to select a local copy or skip radio.'))){
   try{
    Expand-Dependency FFmpeg $stage
@@ -319,12 +336,13 @@ try{
    continue
   }
   switch($rel){
+   'TV-Maroc\Home.wav' { if(Test-Path -LiteralPath $dst){Remove-Item -LiteralPath $dst} }
    'TV-Maroc\Legacy.txt' {
     if(!$hd){[IO.File]::WriteAllText($dst,'640x360')}
     elseif(Test-Path -LiteralPath $dst){Remove-Item -LiteralPath $dst}
    }
    'TV-Maroc\Decoder.txt' { [IO.File]::WriteAllText($dst,'0 0 0') }
-   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.2.0') }
+   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.3.0') }
    'TV-Maroc\ffmpeg.exe' { Put-File $decoder.FullName $dst }
    'TV-Maroc\TVSound.asi' { Put-File "$base\plugins\TVRoom.asi" $dst }
    'Play-Moroccan-TV.cmd' {
@@ -344,7 +362,7 @@ try{
    }
   }
  }
- if($interactive -or $DesktopShortcut){
+ if($Mode -ne 'update' -and ($interactive -or $DesktopShortcut)){
   try{Set-TVShortcut $bak}catch{Write-Warning "Desktop shortcut unavailable. Use Play-Moroccan-TV.cmd. $_"}
  }
  Write-Host "Installed. Backup: $bak"

@@ -9,3 +9,7 @@
 - Broadcasters and web services own their respective content and marks. Links are editable examples. This project is independent and does not grant redistribution rights to any broadcast.
 
 - Full [uBlock Origin 1.78.2](https://github.com/gorhill/uBlock/releases/tag/1.78.2) is bundled unmodified as the official Chromium archive under GPLv3. [Source and build files](https://github.com/gorhill/uBlock/tree/1.78.2). Its license is included in the ZIP.
+
+## Channel artwork
+
+Channel marks identify their respective broadcasters. See [logo sources](docs/Logo-sources.txt) and the [IPTV-org logo index](https://github.com/iptv-org/api#logos). No endorsement is implied.

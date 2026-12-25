@@ -1,5 +1,32 @@
 # Release notes
 
+## v1.3.0
+
+**Already have Moroccan TV?** Download [Moroccan-TV-Update-v1.3.0.zip](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-Update-v1.3.0.zip). Extract it into a separate folder. Close the game, TV player and launcher. Drag the VODKA or LARP port folder onto **update.cmd** and confirm the destination. Repeat for each installation. Keep using your existing Moroccan TV shortcut. Run **restore.cmd** on the same port to undo one update.
+
+**First install or changed runner?** Extract [Moroccan-TV-v1.3.0.zip](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.3.0/Moroccan-TV-v1.3.0.zip) and use **setup.cmd**. The full installer includes the same renderer packs as v1.2.0. [Renderer source](https://github.com/MSGCLOSE/Moroccan-TV/releases/download/v1.2.0/Renderer-source-v1.2.0.zip) remains available. Use offline story mode.
+
+### What changed
+
+- Press **F8** near a playing TV. Choose **Settings → City** to try six animated Moroccan landmarks. The channel banner, controls and radio follow your city colors.
+- Browse 25 TV channels and 11 radio stations with logos. Save favorites, revisit recent stations and switch between English and French menus.
+- Home keeps the startup chime and navigation sounds without looping background music.
+- Fixed game broadcast audio leaking through on manually positioned TVs. **Ctrl + F8** returns to the game broadcast.
+
+### New HUD
+
+![Live TV channel logo, playback status, brightness and volume](docs/LiveHUD.png)
+
+*Player preview with the Essaouira wallpaper in place of broadcast footage.*
+
+| Channel guide | Radio |
+| --- | --- |
+| ![TV stations](docs/Guide.png) | ![Radio controls](docs/Radio.png) |
+
+### Verification
+
+The audio fix was confirmed in-game on LARP More Better 0.8.1 XeSS 3×. Upgrade, player checks and rollback passed on copies of VODKA 0.9.2 and LARP More Better 0.8.1 XeSS 3×. VODKA gameplay still needs confirmation. The updater preserves existing station lists, volume settings, launchers and browser profiles. No game saves or browser sessions are bundled.
+
 ## v1.2.0
 
 **Moroccan TV now blocks ads by default** in its embedded browser using full uBlock Origin 1.78.2. In controlled tests for YouTube, Twitch and Kick, ad requests were blocked while ordinary images loaded. Ads embedded in a live stream can still appear.
