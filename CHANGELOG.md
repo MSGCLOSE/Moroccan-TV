@@ -1,5 +1,23 @@
 # Release notes
 
+## v1.2.0
+
+**Moroccan TV now blocks ads by default** in its embedded browser using full uBlock Origin 1.78.2. In controlled tests for YouTube, Twitch and Kick, ad requests were blocked while ordinary images loaded. Ads embedded in a live stream can still appear.
+
+**Compatibility**
+- In-game playback confirmed on LARP More Better 0.8.1 with XeSS 3×.
+- Stock VODKA 0.9.2 and stock LARP More Better 0.8.1 passed installer and rollback tests. In-game playback on those exact stock builds still needs confirmation.
+- Added matching packs for VODKA 0.9.0, LARP Series S/X variants and LARP More Better 0.8.1 XeSS 3×. Setup checks the executable before replacing it.
+
+**Installing or updating**
+Download **Moroccan-TV-v1.2.0.zip** below and extract the whole ZIP. Close the game and launcher, drag the port folder onto **setup.cmd** and review the prompt. Start with the new Moroccan TV shortcut. Turn on an in-game TV and press **F8**. Press **Ctrl + F8** to return to game broadcasts.
+
+The plugin now enables the picture connection at startup to fix sound with no picture. The filter runs in the TV profile and can read and filter sites opened there. Your regular browser stays separate. To undo, close the game and drop the port folder onto **restore.cmd**.
+
+[Installation guide](https://github.com/MSGCLOSE/Moroccan-TV#install) · [uBlock Origin source](https://github.com/gorhill/uBlock/tree/1.78.2)
+
+For developers, Renderer-source-v1.2.0.zip includes the corresponding modified renderer sources. GitHub's automatic source archives omit compiled renderer packs.
+
 ## v1.1.0
 
 **Windows x64 · Offline story mode · MSGCLOSE**

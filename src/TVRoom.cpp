@@ -314,6 +314,13 @@ static void VISE_CALL tick(void*,double){
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* h,vise_plugin_info_v1* info){
  if(!h||!info||h->abi_major!=1||h->abi_minor<2)return VISE_ERR_ABI_MISMATCH;
  host=h;*info={sizeof(*info),1,2,{"TV Maroc Room",13},{"1.2",3},{"Local",5}};
+ // The port's regular launcher may start without the generated batch file.
+ // Enable the renderer before the first movie upload, in this process only.
+ if(!SetEnvironmentVariableW(L"TV_MAROC_NATIVE",L"1")){
+   logline("TVRoom could not enable the picture bridge. Start with Play-Moroccan-TV.cmd.");
+   return VISE_ERR_UNAVAILABLE;
+ }
+ logline("TVRoom native picture enabled at plugin startup");
  wchar_t key[80];swprintf_s(key,L"Local\\MarocScreen%lu",GetCurrentProcessId());
  section=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,128,key);
  if(!section)return VISE_ERR_UNAVAILABLE;

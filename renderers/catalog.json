@@ -2,6 +2,9 @@
   {
     "title": "VODKA 0.9.2 XeSS 3x",
     "pack": "local092",
+    "previousPatches": [
+      "3ac0fe2bccdc9553f1d58f61abbe71f2ce88d258cb6001b4d68bd6fe95316c16"
+    ],
     "name": "vodka.exe",
     "original": "f028862b7749e82f40a4677e841c3be5e8adbc594e20d887c2115ba21b87ce65",
     "patched": "21b51292683da304d8a65ab75182ed202edf68836768ab591201d5db5ddfed9f"
@@ -33,5 +36,85 @@
     "name": "larp-znver5.exe",
     "original": "cde07a26fa27976267251d26699509898adb6dcdcd6ea228aff314637f8909b7",
     "patched": "62b0ddae3c761aaf9696f5325fe2d76a524c77a89292578df032d007dc15e4b7"
+  },
+  {
+    "title": "LARP More Better 0.8.1 XeSS 3x",
+    "pack": "lmb081-3x",
+    "name": "larp.exe",
+    "original": "a5cd6b9e874e719543f56bd5fa2211e12c58654e7d593c90434290ef310bc83f",
+    "patched": "87eb20934d7bcecebe3480ce3ba407da47ae823e398d969f77d160f4f1083df7",
+    "previousPatches": [
+      "b3e687d17d82d980383b727746bebb8df646be457d83f7ec787eff8962d928e0"
+    ]
+  },
+  {
+    "title": "LARP Series S/X 8fdce55 Standard",
+    "pack": "series-standard",
+    "name": "larp.exe",
+    "original": "96275517f465256c2e462cb49cbc9cf1604bd99d893b24b13201816f0b751246",
+    "patched": "a3fa62d9622a2f735af2df42b1d1b718f46fe194b0e54dbab25d0f703dab8c9f",
+    "previousPatches": [
+      "15b59f24607bf6554f84dfa93c6399119a5e141a4f52cbf6643eea20171eabf1"
+    ]
+  },
+  {
+    "title": "LARP Series S/X Combined Optimizations",
+    "pack": "series-combined",
+    "name": "larp.exe",
+    "original": "f9c7e5058a6c10a37ea22999c2b3b30c65dbf5a0a00e3bf8f979fa965211f34f",
+    "patched": "f1bcd29abdaf3179b728a47f8dc4ff10dfca23fd2ba91dba574b6ad6b8bda067",
+    "previousPatches": [
+      "76f9670e996d47b2641834c0ee29c5983c8145213b75e05028e36957cea91983"
+    ]
+  },
+  {
+    "title": "LARP Series S/X Mod Loader",
+    "pack": "series-loader",
+    "name": "larp.exe",
+    "original": "8b00c4debd8ad6feb9d6adc8f2e93ed7b3a1aac2ae4206bb8bf98689ae731ed9",
+    "patched": "9df6fc081e6b52ead28031f6dac825d906b80f9abac5f8ae528975f0b56dcbd3",
+    "previousPatches": [
+      "175d273c68c4a7974a56ab11208fbba93e1b36bc5e3f826e37771f4b161b17df"
+    ]
+  },
+  {
+    "title": "LARP Series S original",
+    "pack": "series-base",
+    "name": "larp.exe",
+    "original": "702c35d13913fda3e044a3bd283b305d85b33bd0773d02615bcbba27e1f9484b",
+    "patched": "6df77275d946c7da0ae9a8707275a71346f6555778124383df9bac9373d9b762",
+    "previousPatches": [
+      "3a4cb6e5e91c41c308922d6415ca3808133377f5de4e1ff83d5f7d1b3d6a117b"
+    ]
+  },
+  {
+    "title": "LARP Series X 2026-12-06",
+    "pack": "series-x06",
+    "name": "larp.exe",
+    "original": "fb95f41e4391575b2dfb9cbc21d16f6fcf4e2bdde90dd1e651e64ae0cc9d2e77",
+    "patched": "a81096ea0779fd75d1f17e26d3664c6b29e05f10b4eac352c21323c9776c4b4f",
+    "previousPatches": [
+      "d46f2b517a94bcdefdfd31e29776012f08b2c73056e5d4be857170b9377ca3d4"
+    ]
+  },
+  {
+    "title": "LARP Series S OptiScaler NR 26f9a8e",
+    "pack": "series-opti",
+    "name": "larp.exe",
+    "original": "58023af2d33aa688e6dfffac2868e67cdaf63a9cbb6b7f878d9f48b676ceaebe",
+    "patched": "557528a8f844df5b52795b3cdc67d391eb45cdc34e46420be5eefc82dae6e671",
+    "previousPatches": [
+      "00d55f0bad865fae98d2e8aa38aa7334efc71c1954d5a0a8d5899db3ab7ed3f9"
+    ]
+  },
+  {
+    "title": "VODKA 0.9.0",
+    "pack": "v090",
+    "name": "vodka.exe",
+    "original": "815b6ab5012f08f1cb6d917ce56204da7303aa794b2c5ef74b22354ab74ecb87",
+    "patched": "ff7f046a12c5e4c18d7f8447e55674d2187240dc69acc7fa615d64cdd4f18e5c",
+    "previousPatches": [
+      "2453d270a4e53d7646e0056cc199f2f1f0a8cae5f6d5c78e24c55b5851ac71f0"
+    ]
   }
 ]

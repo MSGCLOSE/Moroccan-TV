@@ -1,4 +1,4 @@
-MOROCCAN TV     /     MSGCLOSE     /     v1.1.0
+MOROCCAN TV     /     MSGCLOSE     /     v1.2.0
 
 Close the launcher and game first.
 Drag the port folder or launcher shortcut onto setup.cmd.

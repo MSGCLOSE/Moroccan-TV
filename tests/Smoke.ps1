@@ -33,7 +33,7 @@ foreach($pipe in 'TVMarocHD-','TVMarocRC4-'){
 }
 [IO.File]::WriteAllText($exe,'unpatched')
 $blocked=$false
-try{& "$repo\Install.ps1" -Mode setup -Game $exe}catch{if($_.Exception.Message -like 'No compatible TV*'){$blocked=$true}else{throw}}
+try{& "$repo\Install.ps1" -Mode setup -Game $exe}catch{if($_.Exception.Message -like 'No matching TV renderer*'){$blocked=$true}else{throw}}
 if(!$blocked){throw 'Incompatible build accepted'}
 $folder=Join-Path $dir 'Fresh bin'
 New-Item -ItemType Directory -Path $folder|Out-Null

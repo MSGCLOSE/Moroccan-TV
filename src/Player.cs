@@ -1176,8 +1176,12 @@ partial class Maroc : Form {
     map=MemoryMappedFile.OpenExisting("Local\\MarocScreen"+gamepid,MemoryMappedFileRights.ReadWrite);
     mem=map.CreateViewAccessor(0,128,MemoryMappedFileAccess.ReadWrite);attached=true;MatchTV(false);Log("TV picture hold enabled");var worker=new System.Threading.Thread(SendLoop);worker.IsBackground=true;worker.Start();
    }
-   Adjust(75,false);int bootAt=now;welcomeAt=bootAt;if(!test)Chime();Startup();if(!test && Process.GetProcessesByName("obs64").Length>0){while(unchecked(now-bootAt)<3500){await Task.Delay(34);if(IsDisposed)return;Startup();}} var env=await CoreWebView2Environment.CreateAsync(null,test?Path.Combine(root,"roomprofile"+channel.ToString()):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TVMaroc","SmartTV","Profile"),new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"));
+   Adjust(75,false);int bootAt=now;welcomeAt=bootAt;if(!test)Chime();Startup();if(!test && Process.GetProcessesByName("obs64").Length>0){while(unchecked(now-bootAt)<3500){await Task.Delay(34);if(IsDisposed)return;Startup();}} var env=await CoreWebView2Environment.CreateAsync(null,test?Path.Combine(root,"roomprofile"+channel.ToString()):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TVMaroc","SmartTV","Profile"),new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"){AreBrowserExtensionsEnabled=true});
    await browser.EnsureCoreWebView2Async(env);
+   try{
+    var filter=await TVFilter.Enable(browser.CoreWebView2.Profile,root,test?Path.Combine(root,"test-filter"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TVMaroc","SmartTV"));
+    Log(filter.Name+" 1.78.2 enabled in TV browser");
+   }catch(Exception filterError){Log("TV filter unavailable, continuing without filtering: "+filterError.Message);}
    sharedEnv=env;Configure(browser);int left=2450-unchecked(now-bootAt);while(left>0){await Task.Delay(34);if(IsDisposed)return;Startup();left=2450-unchecked(now-bootAt);}
    int saved;
    Adjust(File.Exists(brightnessFile)&&int.TryParse(File.ReadAllText(brightnessFile),out saved)?saved:75,false);

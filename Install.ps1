@@ -9,6 +9,7 @@ param(
  [switch]$Wizard,
  [switch]$DesktopShortcut,
  [switch]$InstallRenderer,
+ [switch]$KeepVISE,
  [switch]$InstallWebView2
 )
 $ErrorActionPreference='Stop'
@@ -67,7 +68,7 @@ function Set-TVShortcut($dir,[switch]$Undo){
  $desktop=[Environment]::GetFolderPath('DesktopDirectory')
  if(!$desktop -or !(Test-Path -LiteralPath $desktop -PathType Container)){throw 'Desktop unavailable'}
  $target=Join-Path $root 'Play-Moroccan-TV.cmd'
- $label=if($exe.Name -eq 'larp.exe'){'LARP'}else{'VODKA'}
+ $label=if($exe.Name -like 'larp*.exe'){'LARP'}elseif($exe.Name -eq 'vodka.exe'){'VODKA'}else{$exe.BaseName}
  $folder=Get-Item -LiteralPath $root
  if($folder.Name -eq 'bin'){$folder=$folder.Parent}
  $title=$folder.Name -replace '^(vodka|larp)[- ](?=\d)',"$label "
@@ -110,6 +111,7 @@ function Set-TVShortcut($dir,[switch]$Undo){
 }
 function Restore-Files($dir){
  $list=Get-Content -LiteralPath "$dir\files.txt"
+ if($Mode -eq 'restore' -and $KeepVISE){$list=@($list|Where-Object {$_ -notin $viseFiles})}
  foreach($rel in $list){
   if($rel -notin $targets){throw "Unexpected file in backup: $rel"}
   Assert-LocalFile $rel
@@ -120,7 +122,7 @@ function Restore-Files($dir){
    if(!(Test-Path -LiteralPath $old -PathType Leaf)){throw "No runner backup for $rel"}
    $oldHash=(Get-FileHash -LiteralPath $old).Hash
    $currentHash=(Get-FileHash -LiteralPath "$root\$rel").Hash
-   if(!($catalog|Where-Object {$_.name -eq $rel -and $_.original -eq $oldHash -and $currentHash -in $_.original,$_.patched})){throw "Runner changed after setup. Restore the matching build first: $rel"}
+   if(!($catalog|Where-Object {$_.name -eq $rel -and $_.original -eq $oldHash -and ($currentHash -in $_.original,$_.patched -or $currentHash -in $_.previousPatches)})){throw "Runner changed after setup. Restore the matching build first: $rel"}
   }
   if($rel -in $viseFiles -and (Test-Path -LiteralPath "$root\$rel") -and $rel -ne 'vise.ini'){
    $expected=Get-Content -LiteralPath "$dir\vise-hashes.json" -Raw|ConvertFrom-Json
@@ -149,21 +151,42 @@ if($Mode -eq 'restore'){
  Write-Host "Previous files restored. Replaced files kept under $($last.FullName)"
  return
 }
-$bytes=[Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe.FullName))
-$hd=$bytes.Contains('TVMarocHD-')
-$legacy=$bytes.Contains('TVMarocRC4-')
-$bytes=$null
-if(!$hd -and !$legacy){
- $adapters+=Get-TVAdapter $exe
- if($exe.Name -eq 'larp.exe' -and (Test-Path -LiteralPath "$root\larp-znver5.exe")){
-  $adapters+=Get-TVAdapter (Get-Item -LiteralPath "$root\larp-znver5.exe")
- }
- $hd=$true
- foreach($a in $adapters){$targets+=$a.name}
+$runners=@($exe)
+if($exe.Name -eq 'larp.exe' -and (Test-Path -LiteralPath "$root\larp-znver5.exe" -PathType Leaf)){
+ $runners+=Get-Item -LiteralPath "$root\larp-znver5.exe"
 }
+$formats=@(foreach($runner in $runners){
+ Assert-LocalFile $runner.Name
+ $format=Get-TVBridge $runner
+ if($format -eq 'none'){
+  $adapter=Get-TVAdapter $runner
+  $adapters+=$adapter
+  $targets+=$adapter.name
+  $format='hd'
+ }
+ $format
+})
+$hd=$formats -contains 'hd'
+$legacy=$formats -contains 'legacy'
+if($hd -and $legacy){throw 'Mixed HD and legacy CPU variants. Use a matching pair before installing.'}
 $defaultLauncher=$null
 if($exe.Name -eq 'vodka.exe' -and (Test-Path -LiteralPath "$root\vodka-launcher.exe")){$defaultLauncher='vodka-launcher.exe'}
-if($exe.Name -eq 'larp.exe' -and (Test-Path -LiteralPath "$root\..\larp-launcher.exe")){$defaultLauncher='..\larp-launcher.exe'}
+if($exe.Name -like 'larp*.exe'){
+ if(Test-Path -LiteralPath "$root\larp-launcher.exe" -PathType Leaf){$defaultLauncher='larp-launcher.exe'}
+ elseif(Test-Path -LiteralPath "$root\..\larp-launcher.exe" -PathType Leaf){$defaultLauncher='..\larp-launcher.exe'}
+ if(!$Launcher -and !$defaultLauncher -and (Split-Path $root -Leaf) -eq 'bin'){
+  $starts=@(foreach($name in 'series-s.cmd','series-x.cmd'){
+   $path=Join-Path (Split-Path $root -Parent) $name
+   if(Test-Path -LiteralPath $path -PathType Leaf){Get-Item -LiteralPath $path}
+  })
+  if($starts.Count -gt 1){throw 'Both Series launchers found. Pass -Launcher with the one you use.'}
+  if($starts.Count -eq 1){
+   if($starts[0].Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked launcher refused.'}
+   $Launcher=$starts[0].FullName
+   Write-Host "Detected original launcher: $Launcher"
+  }
+ }
+}
 if($Mode -ne 'check' -and (Get-Process -Name 'vodka-launcher','larp-launcher','larp-znver5' -ErrorAction SilentlyContinue)){throw 'Close the port launcher and game before installing or restoring.'}
 $needsVise=!(Test-Path -LiteralPath "$root\vise_core.dll" -PathType Leaf)
 if(!$Staged -and (Test-Path -LiteralPath "$root\TV-Maroc\TVSound.asi")){throw 'Found a launcher-managed TV plugin. See the staged install instructions to avoid duplicate plugins.'}
@@ -185,11 +208,13 @@ if($needsVise){
  }
 if($interactive -and $Mode -eq 'setup'){
  $plan=@("Install Moroccan TV for offline story 1.0.2.1?",$exe.FullName,'')
+ if($Launcher){$plan+="The TV shortcut will use this launcher: $Launcher"}
  if($adapters.Count){$plan+="Back up and replace the matched runner with $($adapters[0].title) + TV."}
  if($adapters.Count -gt 1){$plan+='Both LARP CPU variants will use the universal build until restored.'}
  if($needsVise){$plan+='Install the third-party VISE 0.9.8 loader. Existing plugins may run on startup.'}
  if(!$hasRadio -and !$FFmpeg){$plan+='Install FFmpeg for radio.'}
  $plan+='Install Microsoft WebView2 if missing. This shared runtime remains after rollback.'
+ $plan+='Enable full uBlock Origin 1.78.2 in the TV browser. It can read and filter sites in that profile.'
  $plan+='Create a Moroccan TV desktop shortcut for this port.'
  $plan+='Use restore.cmd to undo the game-folder changes and remove the new shortcut.'
  if(!(Confirm-Dependency ($plan -join [Environment]::NewLine))){Write-Host 'Cancelled. No files changed. Drag the shortcut onto setup.cmd to try again.'; return}
@@ -299,7 +324,7 @@ try{
     elseif(Test-Path -LiteralPath $dst){Remove-Item -LiteralPath $dst}
    }
    'TV-Maroc\Decoder.txt' { [IO.File]::WriteAllText($dst,'0 0 0') }
-   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.1.0') }
+   'Moroccan-TV-version.txt' { [IO.File]::WriteAllText($dst,'MSGCLOSE Moroccan TV 1.2.0') }
    'TV-Maroc\ffmpeg.exe' { Put-File $decoder.FullName $dst }
    'TV-Maroc\TVSound.asi' { Put-File "$base\plugins\TVRoom.asi" $dst }
    'Play-Moroccan-TV.cmd' {
@@ -314,14 +339,7 @@ try{
     $lines|Set-Content -LiteralPath $dst -Encoding ASCII
    }
    default {
-    if($rel -in 'vodka.exe','larp.exe','larp-znver5.exe'){
-   $old="$dir\old\$rel"
-   if(!(Test-Path -LiteralPath $old -PathType Leaf)){throw "No runner backup for $rel"}
-   $oldHash=(Get-FileHash -LiteralPath $old).Hash
-   $currentHash=(Get-FileHash -LiteralPath "$root\$rel").Hash
-   if(!($catalog|Where-Object {$_.name -eq $rel -and $_.original -eq $oldHash -and $currentHash -in $_.original,$_.patched})){throw "Runner changed after setup. Restore the matching build first: $rel"}
-  }
-  if($rel -in $viseFiles){Put-File "$stage\$rel" $dst}
+    if($rel -in $viseFiles){Put-File "$stage\$rel" $dst}
     else{Put-File "$base\$rel" $dst}
    }
   }
